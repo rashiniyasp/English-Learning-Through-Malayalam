@@ -13,7 +13,7 @@ Since this repository is public, any mallu wants to speak more confident, natura
 You can use it **online on GitHub Pages** or **offline by opening `index.html`** directly on your phone or computer.
 
 ### 1. Open & Install on Your Smartphone ("Add to Home Screen")
-- **Live Site (GitHub Pages):** `https://rashiniyasp.github.io/English-Learning-Through-Malayalam/` *(once GitHub Pages is enabled in Repo Settings)*
+- **Live Site (GitHub Pages):** `https://rashiniyasp.github.io/English-Learning-Through-Malayalam/` 
 - **Android (Chrome):** Open the site → tap **`⋮` → Install app** (or **Add to Home screen**), or open **⚙️ Settings** inside the app and tap **Install App to Home Screen**.
 - **iPhone (Safari):** Open the site → tap **Share (`□↑`) → Add to Home Screen → Add**.
 - After loading once over HTTPS, the Service Worker caches the app so it works **offline** like a native app.
