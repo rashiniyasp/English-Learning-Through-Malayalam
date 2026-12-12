@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SpeakNatural" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>SpeakNatural — Malayalam to Everyday English</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0d9488;
+      --primary-strong: #0f766e;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.12);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --ml-size: 1.18rem;
+      --ml-size-lg: 1.32rem;
+      --nav-height: 68px;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #263244;
+      --primary: #2dd4bf;
+      --primary-strong: #14b8a6;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.15);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --success: #4ade80;
+      --success-soft: rgba(74, 222, 128, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-ml-scale="normal"] {
+      --ml-size: 1.05rem;
+      --ml-size-lg: 1.18rem;
+    }
+    html[data-ml-scale="large"] {
+      --ml-size: 1.22rem;
+      --ml-size-lg: 1.38rem;
+    }
+    html[data-ml-scale="xl"] {
+      --ml-size: 1.38rem;
+      --ml-size-lg: 1.56rem;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Malayalam", "Kartika", "Manjari", sans-serif;
+      line-height: 1.5;
+      padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 18px);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .ml {
+      font-family: "Noto Sans Malayalam", "Manjari", "Kartika", "Nirmala UI", sans-serif;
+      font-size: var(--ml-size);
+      line-height: 1.72;
+      word-break: break-word;
+    }
+
+    .ml-lg {
+      font-family: "Noto Sans Malayalam", "Manjari", "Kartika", "Nirmala UI", sans-serif;
+      font-size: var(--ml-size-lg);
+      line-height: 1.75;
+      font-weight: 500;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #0284c7);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 420px) {
+      .topbar { padding: 8px 10px; gap: 6px; }
+      .brand { gap: 7px; }
+      .brand-logo { width: 32px; height: 32px; font-size: 0.9rem; }
+      .brand-text h1 { font-size: 0.94rem; }
+      .top-actions { gap: 4px; }
+      .icon-btn { width: 34px; height: 34px; font-size: 0.92rem; }
+      .pill { padding: 4px 7px; font-size: 0.74rem; }
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .pill.streak {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: transparent;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0;
+    }
+
+    .icon-btn:active, .btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Main container */
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px;
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #042f2e;
+      border-color: transparent;
+      font-weight: 700;
+    }
+    html:not(.dark) .btn-primary {
+      color: #ffffff;
+    }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(225, 29, 72, 0.25);
+    }
+
+    .btn-success {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-level {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: transparent;
+    }
+
+    .badge-unsure {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-due {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border-color: transparent;
+    }
+
+    .badge-mastered {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: transparent;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.2rem;
+      line-height: 1.2;
+    }
+
+    .stat-box span {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+
+    /* Chips / Filters */
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+    html.dark .chip.active {
+      color: #042f2e;
+    }
+
+    /* Inputs */
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.96rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--primary);
+    }
+
+    .textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* Word List Item */
+    .word-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .word-item:hover {
+      border-color: var(--primary);
+    }
+
+    .word-item-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .word-item-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .word-item-ml {
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Word Detail Card */
+    .word-hero {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+
+    .word-title-lg {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin: 4px 0;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .pron-box {
+      background: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .sub-block {
+      background: var(--bg-subtle);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sub-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .context-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 600px) {
+      .compare-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .compare-box {
+      border-radius: 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .compare-box.textbook {
+      background: var(--danger-soft);
+      border-color: rgba(225, 29, 72, 0.25);
+    }
+
+    .compare-box.natural {
+      background: var(--success-soft);
+      border-color: rgba(22, 163, 74, 0.28);
+    }
+
+    .dialogue-line {
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: var(--bg-subtle);
+      margin-bottom: 8px;
+    }
+
+    .dialogue-speaker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+
+    .quote-box {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 12px 14px;
+      border-radius: 0 12px 12px 0;
+    }
+
+    .srs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .srs-btn {
+      padding: 10px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .srs-btn small {
+      font-weight: 500;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 2px;
+      position: relative;
+    }
+
+    .nav-btn .nav-ico {
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .nav-btn.active {
+      color: var(--primary);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 5px;
+      right: 18%;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.65rem;
+      font-weight: 800;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 18px;
+      }
+    }
+
+    .modal {
+      background: var(--bg-elevated);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px;
+      padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      border: 1px solid var(--border);
+    }
+
+    @media (min-width: 640px) {
+      .modal {
+        border-radius: 20px;
+      }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      z-index: 80;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+    html.dark .toast {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+    .toast.show { display: block; }
+
+    .speak-stage {
+      text-align: center;
+      padding: 18px 12px;
+    }
+
+    .quiz-option {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.96rem;
+      cursor: pointer;
+      margin-bottom: 9px;
+      font-family: inherit;
+    }
+
+    .quiz-option.correct {
+      background: var(--success-soft);
+      border-color: var(--success);
+      font-weight: 700;
+    }
+
+    .quiz-option.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+    }
+
+    .muted { color: var(--text-muted); }
+    .mt-1 { margin-top: 6px; }
+    .mt-2 { margin-top: 12px; }
+    .mb-1 { margin-bottom: 6px; }
+    .mb-2 { margin-bottom: 12px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">SN</div>
+      <div class="brand-text">
+        <h1>SpeakNatural</h1>
+        <small id="loadedWordsSummary">Loading Oxford words…</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill streak" id="streakPill" title="Daily learning streak">🔥 0d</span>
+      <button class="icon-btn" id="openQuizBtn" title="Quick Quiz">🧠</button>
+      <button class="icon-btn" id="mlScaleBtn" title="Malayalam Text Size">അ+</button>
+      <button class="icon-btn" id="themeToggleBtn" title="Dark / Light Mode">🌙</button>
+      <button class="icon-btn" id="openSettingsBtn" title="Settings & Backup">⚙️</button>
+    </div>
+  </header>
+
+  <main class="container" id="appMain"></main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-tab="today">
+      <span class="nav-ico">☀️</span>
+      <span>Today</span>
+      <span class="nav-badge hidden" id="navTodayBadge">0</span>
+    </button>
+    <button class="nav-btn" data-tab="words">
+      <span class="nav-ico">📚</span>
+      <span>Words</span>
+    </button>
+    <button class="nav-btn" data-tab="speak">
+      <span class="nav-ico">🎙️</span>
+      <span>Speak</span>
+    </button>
+    <button class="nav-btn" data-tab="situations">
+      <span class="nav-ico">💼</span>
+      <span>Situations</span>
+    </button>
+    <button class="nav-btn" data-tab="stuck">
+      <span class="nav-ico">🧩</span>
+      <span>Stuck List</span>
+      <span class="nav-badge hidden" id="navStuckBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- Generic Modal (Word Detail / Quiz / Settings / Add Stuck) -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Word Batches: Add new 50-word files here as approved -->
+  <script src="data/words-001.js"></script>
+  <script src="data/words-002.js"></script>
+  <!-- <script src="data/words-003.js"></script> -->
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =========================================================
+         1. LOAD WORD BATCHES & SITUATION PACKS
+      ========================================================= */
+      const batches = window.OXFORD_BATCHES || [];
+      const ALL_WORDS = [];
+      const WORD_BY_ID = {};
+      batches.forEach((b) => {
+        (b.words || []).forEach((w) => {
+          ALL_WORDS.push(w);
+          WORD_BY_ID[w.id] = w;
+        });
+      });
+
+      // Built-in real-life situation packs (Office 5 + College/Sports/Friends/Family/Travel/Industry)
+      const SITUATIONS = [
+        {
+          id: "meeting",
+          category: "Office",
+          icon: "🤝",
+          title: "Office Meetings",
+          titleMl: "ഓഫീസ് മീറ്റിംഗുകൾ",
+          phrases: [
+            {
+              context: "Agreeing politely",
+              textbook: "I am agree with your opinion.",
+              natural: "That's a great point — I'm with you on that.",
+              ml: "നല്ല പോയിന്റാ — എനിക്കും അതെ അഭിപ്രായമാ.",
+              note: "Avoid 'I am agree'. Say 'I agree' or 'I'm with you on that'."
+            },
+            {
+              context: "Jumping in to add a point",
+              textbook: "Excuse me, I want to tell one point.",
+              natural: "Sorry to jump in — can I add one quick thing?",
+              ml: "ക്ഷമിക്കണം, ഇതിനോട് ഒരു ചെറിയ കാര്യം കൂടി ചേർക്കട്ടെ?",
+              note: "'Jump in' is how native speakers politely enter a discussion."
+            },
+            {
+              context: "Asking for clarification",
+              textbook: "I did not understand what you told. Repeat please.",
+              natural: "Just to make sure I got that right — do you mean...?",
+              ml: "ഞാൻ മനസ്സിലാക്കിയത് ശരിയാണോ എന്ന് ഉറപ്പിക്കാനാ — നിങ്ങൾ ഉദ്ദേശിച്ചത് ഇതാണോ?",
+              note: "Sounds confident and professional instead of sounding lost."
+            },
+            {
+              context: "Giving an update",
+              textbook: "My work is 80 percent completed.",
+              natural: "I'm mostly done — just wrapping up the final checks.",
+              ml: "ഏകദേശം തീർന്നു — അവസാന ചെക്കിംഗ് മാത്രമേ ബാക്കിയുള്ളൂ.",
+              note: "'Wrapping up' = finishing the last part."
+            }
+          ]
+        },
+        {
+          id: "phone",
+          category: "Office",
+          icon: "📞",
+          title: "Phone Calls",
+          titleMl: "ഫോൺ കോളുകൾ",
+          phrases: [
+            {
+              context: "Bad signal / didn't hear",
+              textbook: "Your voice is cutting. Speak loudly.",
+              natural: "Sorry, you're breaking up a bit — could you say that again?",
+              ml: "സോറി, വോയിസ് കട്ടാകുന്നുണ്ട് — ഒന്നുകൂടി പറയാമോ?",
+              note: "'Breaking up' is the standard phrase for patchy call audio."
+            },
+            {
+              context: "Asking someone to hold",
+              textbook: "Wait one minute, I am checking.",
+              natural: "Give me just a sec while I pull that up.",
+              ml: "ഒരു സെക്കൻഡ് തരൂ, ഞാൻ അത് നോക്കട്ടെ.",
+              note: "'Pull that up' = open a file/screen on computer/phone."
+            },
+            {
+              context: "Person isn't available",
+              textbook: "He is not here now. Call later.",
+              natural: "I'm afraid he stepped away from his desk. Can I take a message?",
+              ml: "ക്ഷമിക്കണം, സാർ ഇപ്പൊ സീറ്റിൽ ഇല്ല. എന്തെങ്കിലും മെസ്സേജ് ഏൽപ്പിക്കണോ?",
+              note: "'I'm afraid...' softens bad news politely."
+            },
+            {
+              context: "Ending a call smoothly",
+              textbook: "Okay, I will keep the phone.",
+              natural: "Alright, thanks for calling — I'll ping you once it's done!",
+              ml: "ശരി, വിളിച്ചതിന് താങ്ക്സ് — അത് കഴിഞ്ഞാൽ ഞാൻ മെസ്സേജ് അയക്കാം!",
+              note: "Never say 'cut the phone' or 'keep the phone' in English; use 'hang up' or 'let you go'."
+            }
+          ]
+        },
+        {
+          id: "leave",
+          category: "Office",
+          icon: "🗓️",
+          title: "Asking for Leave",
+          titleMl: "ലീവ് ചോദിക്കുമ്പോൾ",
+          phrases: [
+            {
+              context: "Sick leave / not well",
+              textbook: "I am having fever so I cannot come to duty today.",
+              natural: "Hey, I'm feeling under the weather today, so I'll need to take a sick day.",
+              ml: "ഹായ്, ഇന്ന് തീരെ വയ്യ (പനി പോലെയുണ്ട്), അതുകൊണ്ട് ഇന്ന് ലീവ് എടുക്കേണ്ടി വരും.",
+              note: "'Under the weather' = feeling unwell/sick."
+            },
+            {
+              context: "Planned personal leave",
+              textbook: "Kindly grant me leave on Friday for family function.",
+              natural: "Just a heads-up — I'd like to take Friday off for a family event. My tasks are covered.",
+              ml: "ഒരു കാര്യം പറയാനുണ്ടായിരുന്നു — വീട്ടിൽ ഒരു ചടങ്ങുള്ളതുകൊണ്ട് വെള്ളിയാഴ്ച ലീവ് എടുത്തോട്ടെ? എന്റെ വർക്കുകൾ അറേഞ്ച് ചെയ്തിട്ടുണ്ട്.",
+              note: "Mentioning your tasks are covered makes managers say yes immediately."
+            },
+            {
+              context: "Half-day / leaving early",
+              textbook: "Today afternoon I want permission to go early.",
+              natural: "Would it be okay if I step out around 3 PM? I have a doctor's appointment.",
+              ml: "ഇന്ന് ഉച്ചയ്ക്ക് 3 മണിക്ക് ഇറങ്ങാൻ പറ്റുമോ? ഡോക്ടറെ കാണാൻ അപ്പോയിന്റ്മെന്റ് ഉണ്ട്.",
+              note: "'Step out' or 'head out early' sounds smooth and natural."
+            }
+          ]
+        },
+        {
+          id: "problem",
+          category: "Office",
+          icon: "🛠️",
+          title: "Reporting a Problem",
+          titleMl: "പ്രശ്നം റിപ്പോർട്ട് ചെയ്യാൻ",
+          phrases: [
+            {
+              context: "Machine / equipment fault",
+              textbook: "The machine is not working properly from morning.",
+              natural: "Hey, Machine 4 has been acting up since morning — we should get it checked.",
+              ml: "ഹായ്, നാലാമത്തെ മെഷീൻ രാവിലെ മുതൽ ചെറിയ തകരാറ് കാണിക്കുന്നുണ്ട് — ഒന്ന് ചെക്ക് ചെയ്യണം.",
+              note: "'Acting up' = behaving strangely / malfunctioning."
+            },
+            {
+              context: "Deadline delay",
+              textbook: "It is not possible to finish today. Need more time.",
+              natural: "We ran into a small issue with the parts, so we might need an extra day.",
+              ml: "പാർട്സിന്റെ കാര്യത്തിൽ ചെറിയൊരു ഇഷ്യൂ വന്നു, അതുകൊണ്ട് ഒരു ദിവസം കൂടി വേണ്ടിവരും.",
+              note: "'Ran into an issue' sounds proactive rather than making excuses."
+            },
+            {
+              context: "Asking for urgent help",
+              textbook: "Please come fast, there is a big problem.",
+              natural: "Could you take a quick look at this? Something looks off here.",
+              ml: "ഇതൊന്നു പെട്ടെന്ന് നോക്കാമോ? ഇവിടെ എന്തോ ശരിയല്ല എന്ന് തോന്നുന്നു.",
+              note: "'Looks off' = doesn't look right."
+            }
+          ]
+        },
+        {
+          id: "smalltalk",
+          category: "Office",
+          icon: "☕",
+          title: "Office Small Talk",
+          titleMl: "ഓഫീസിലെ സൗഹൃദ സംഭാഷണം",
+          phrases: [
+            {
+              context: "Morning greeting",
+              textbook: "Good morning. How are you? I am fine.",
+              natural: "Morning! How's your week going so far?",
+              ml: "ഗുഡ് മോർണിംഗ്! ഈ ആഴ്ച എങ്ങനെ പോവുന്നു?",
+              note: "Reply with: 'Pretty good, can't complain!' or 'Busy, but getting there!'"
+            },
+            {
+              context: "Tea / coffee break",
+              textbook: "Shall we go to drink tea?",
+              natural: "Gonna grab a coffee — wanna join?",
+              ml: "ചായ/കാപ്പി കുടിക്കാൻ പോവാ — വരുന്നോ?",
+              note: "Short, friendly, effortless."
+            },
+            {
+              context: "Before the weekend",
+              textbook: "What is your plan for Saturday and Sunday?",
+              natural: "Got any plans for the weekend?",
+              ml: "വീക്കെൻഡിൽ എന്തൊക്കെയാ പ്ലാൻ?",
+              note: "Reply: 'Nothing much, just catching up on sleep!' or 'Playing a match on Sunday!'"
+            }
+          ]
+        },
+        {
+          id: "college",
+          category: "Campus & Life",
+          icon: "🎓",
+          title: "College & Campus",
+          titleMl: "കോളേജും ക്യാമ്പസും",
+          phrases: [
+            {
+              context: "Asking for notes",
+              textbook: "Please give me your notebook to copy.",
+              natural: "Hey, could you snap a pic of today's notes and send it over?",
+              ml: "ഡാ, ഇന്നത്തെ നോട്ട്സ് ഒന്ന് ഫോട്ടോ എടുത്ത് അയച്ചു തരാമോ?",
+              note: "'Send it over' works for WhatsApp/Drive/notes."
+            },
+            {
+              context: "Running late to class",
+              textbook: "Excuse me sir, may I come in?",
+              natural: "Sorry I'm late — got stuck in heavy traffic near the junction.",
+              ml: "സോറി സാർ, ലേറ്റായി പോയി — ജംഗ്ഷനിൽ നല്ല ബ്ലോക്കിൽ കുടുങ്ങിപ്പോയി.",
+              note: "Adding a short real reason sounds confident."
+            },
+            {
+              context: "Group project",
+              textbook: "Who will do the presentation slides?",
+              natural: "How should we split the slides? I can cover the intro and demo.",
+              ml: "സ്ലൈഡ്സ് നമുക്ക് എങ്ങനെ വീതിക്കാം? ഇൻട്രോയും ഡെമോയും ഞാൻ എടുത്തോളാം.",
+              note: "'Split the work' / 'cover this part' = great team English."
+            }
+          ]
+        },
+        {
+          id: "sports",
+          category: "Campus & Life",
+          icon: "⚽",
+          title: "Sports Field & Turf",
+          titleMl: "കളിക്കളവും ടർഫും",
+          phrases: [
+            {
+              context: "Organizing a match",
+              textbook: "How many players are coming to play today?",
+              natural: "Are we good on numbers for tonight's game, or are we short a player?",
+              ml: "ഇന്ന് രാത്രി കളിക്ക് ആള് തികയുമോ, അതോ ഒരാൾ കുറവുണ്ടോ?",
+              note: "'Short a player' = need one more player."
+            },
+            {
+              context: "Encouraging a teammate",
+              textbook: "Don't worry, you played nicely.",
+              natural: "Unlucky, bro! Shake it off — we'll get the next one!",
+              ml: "സാരമില്ല അളിയാ, വിട്ടുകള! അടുത്തത് നമുക്ക് പിടിക്കാം!",
+              note: "'Shake it off' = forget a mistake and stay focused."
+            },
+            {
+              context: "Tired / water break",
+              textbook: "I am very tired, let us take rest.",
+              natural: "I'm completely gassed — let's take a quick water break.",
+              ml: "എനിക്ക് തീരെ ക്ഷീണമായി (ശ്വാസം മുട്ടുന്നു) — ഒരു മിനിറ്റ് വെള്ളം കുടിക്കാം.",
+              note: "'Gassed' or 'wiped out' = super natural sports slang for exhausted."
+            }
+          ]
+        },
+        {
+          id: "friends",
+          category: "Campus & Life",
+          icon: "🤜🤛",
+          title: "Friends, Family & Travel",
+          titleMl: "കൂട്ടുകാർ, വീട്, യാത്ര",
+          phrases: [
+            {
+              context: "Making plans with friends",
+              textbook: "Tell me if you are free in the evening.",
+              natural: "Let me know if you're free later — we're thinking of hanging out.",
+              ml: "വൈകുന്നേരം ഫ്രീയാണെങ്കിൽ പറയണേ — നമ്മളൊന്ന് പുറത്തിറങ്ങാൻ പ്ലാൻ ഉണ്ട്.",
+              note: "'Hang out' = spend relaxed time together."
+            },
+            {
+              context: "Travelling / directions",
+              textbook: "Which bus goes to the railway station?",
+              natural: "Hey, does this bus go by the railway station, or should I take the next one?",
+              ml: "ചേട്ടാ, ഈ ബസ് റെയിൽവേ സ്റ്റേഷൻ വഴി പോവുമോ, അതോ അടുത്തതിൽ കയറണോ?",
+              note: "'Go by' = pass near/through a stop."
+            },
+            {
+              context: "Calling home",
+              textbook: "I reached safely. Don't worry.",
+              natural: "Just reached safely! Going to grab dinner and crash.",
+              ml: "ഇപ്പൊ സുരക്ഷിതമായി എത്തി! ഭക്ഷണം കഴിച്ചിട്ട് കിടക്കാൻ പോവാ.",
+              note: "'Crash' = go to sleep quickly because you're tired."
+            }
+          ]
+        }
+      ];
+
+      /* =========================================================
+         2. STATE & LOCALSTORAGE PERSISTENCE
+      ========================================================= */
+      const STORAGE_KEY = "speaknatural_ml_state_v1";
+
+      function todayISO() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return `${y}-${m}-${day}`;
+      }
+
+      function addDaysISO(iso, days) {
+        const [y, m, d] = iso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + days);
+        const yy = dt.getFullYear();
+        const mm = String(dt.getMonth() + 1).padStart(2, "0");
+        const dd = String(dt.getDate()).padStart(2, "0");
+        return `${yy}-${mm}-${dd}`;
+      }
+
+      function defaultState() {
+        return {
+          version: 1,
+          settings: {
+            darkMode: window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches,
+            mlScale: "large", // normal | large | xl
+            dailyNewGoal: 10,
+            normalRate: 0.95,
+            slowRate: 0.62,
+            voiceURI: ""
+          },
+          streak: {
+            count: 0,
+            lastActiveDate: "",
+            dailyNewLearned: {} // { "2026-12-12": ["a1-0001", ...] }
+          },
+          srs: {}, // { [wordId]: { reps, intervalDays, ease, nextReviewDate, learnedDate, lastRatedDate } }
+          favourites: [], // [wordId]
+          notes: {}, // { [wordId]: "my personal hook" }
+          customMl: {}, // { [wordId]: "user verified/edited Malayalam" }
+          stuckList: [] // [{ id, promptMl, english, context, note, createdAt, mastered }]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            ...def,
+            ...parsed,
+            settings: { ...def.settings, ...(parsed.settings || {}) },
+            streak: { ...def.streak, ...(parsed.streak || {}) },
+            srs: parsed.srs || {},
+            favourites: Array.isArray(parsed.favourites) ? parsed.favourites : [],
+            notes: parsed.notes || {},
+            customMl: parsed.customMl || {},
+            stuckList: Array.isArray(parsed.stuckList) ? parsed.stuckList : []
+          };
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast("Storage full! Export a backup in Settings.");
+        }
+      }
+
+      // UI transient state
+      const ui = {
+        tab: "today", // today | words | speak | situations | stuck
+        search: "",
+        levelFilter: "ALL", // ALL | A1 | A2 | B1 | B2
+        statusFilter: "ALL", // ALL | NEW | DUE | MASTERED | FAV | UNSURE
+        situationFilter: "ALL", // ALL | Office | Campus & Life
+        activeSituationId: "meeting",
+        speakSource: "queue", // queue | all | fav | stuck
+        speakIndex: 0,
+        speakRevealed: false,
+        speakPromptType: "meaning", // meaning | example
+        speakSpeechResult: "",
+        stuckFilter: "active", // active | mastered | all
+        extraTodayCount: 0
+      };
+
+      /* =========================================================
+         3. HELPERS (HTML ESCAPE, TOAST, STREAK, SRS, AUDIO)
+      ========================================================= */
+      function esc(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function applyThemeAndScale() {
+        document.documentElement.classList.toggle("dark", !!state.settings.darkMode);
+        document.documentElement.setAttribute("data-ml-scale", state.settings.mlScale || "large");
+        const themeBtn = document.getElementById("themeToggleBtn");
+        if (themeBtn) themeBtn.textContent = state.settings.darkMode ? "☀️" : "🌙";
+      }
+
+      function touchStreak() {
+        const today = todayISO();
+        const last = state.streak.lastActiveDate;
+        if (last === today) return;
+        const yesterday = addDaysISO(today, -1);
+        if (last === yesterday) {
+          state.streak.count = (state.streak.count || 0) + 1;
+        } else {
+          state.streak.count = 1;
+        }
+        state.streak.lastActiveDate = today;
+      }
+
+      function getDisplayStreak() {
+        const today = todayISO();
+        const yesterday = addDaysISO(today, -1);
+        if (state.streak.lastActiveDate === today || state.streak.lastActiveDate === yesterday) {
+          return state.streak.count || 0;
+        }
+        return 0;
+      }
+
+      function getWordStatus(wordId) {
+        const rec = state.srs[wordId];
+        if (!rec) return "NEW";
+        const today = todayISO();
+        if (rec.nextReviewDate && rec.nextReviewDate <= today) return "DUE";
+        if (rec.intervalDays >= 14) return "MASTERED";
+        return "LEARNING";
+      }
+
+      function rateWordSRS(wordId, quality) {
+        // quality: 0 = Again, 1 = Hard, 2 = Good, 3 = Easy
+        const today = todayISO();
+        const prev = state.srs[wordId] || {
+          reps: 0,
+          intervalDays: 0,
+          ease: 2.5,
+          learnedDate: today
+        };
+        const isFirstLearn = !state.srs[wordId];
+
+        let reps = prev.reps || 0;
+        let interval = prev.intervalDays || 0;
+        let ease = prev.ease || 2.5;
+
+        if (quality === 0) {
+          reps = 0;
+          interval = 0; // due again today/immediately
+          ease = Math.max(1.3, ease - 0.2);
+        } else {
+          reps += 1;
+          if (reps === 1) {
+            interval = quality === 1 ? 1 : quality === 2 ? 1 : 3;
+          } else if (reps === 2) {
+            interval = quality === 1 ? 2 : quality === 2 ? 3 : 6;
+          } else {
+            const mult = quality === 1 ? 1.2 : quality === 2 ? ease : ease * 1.3;
+            interval = Math.max(1, Math.round(interval * mult));
+          }
+          if (quality === 1) ease = Math.max(1.3, ease - 0.12);
+          if (quality === 3) ease = Math.min(3.0, ease + 0.1);
+        }
+
+        state.srs[wordId] = {
+          reps,
+          intervalDays: interval,
+          ease,
+          learnedDate: prev.learnedDate || today,
+          lastRatedDate: today,
+          nextReviewDate: interval === 0 ? today : addDaysISO(today, interval)
+        };
+
+        if (isFirstLearn) {
+          state.streak.dailyNewLearned[today] = state.streak.dailyNewLearned[today] || [];
+          if (!state.streak.dailyNewLearned[today].includes(wordId)) {
+            state.streak.dailyNewLearned[today].push(wordId);
+          }
+        }
+
+        touchStreak();
+        saveState();
+        updateTopBadges();
+      }
+
+      function getTodayQueue() {
+        const today = todayISO();
+        const goal = (state.settings.dailyNewGoal || 10) + ui.extraTodayCount;
+        const learnedToday = state.streak.dailyNewLearned[today] || [];
+
+        const dueWords = ALL_WORDS.filter((w) => {
+          const rec = state.srs[w.id];
+          return rec && rec.nextReviewDate <= today;
+        });
+
+        const remainingNewSlots = Math.max(0, goal - learnedToday.length);
+        const newWords = ALL_WORDS.filter((w) => !state.srs[w.id]).slice(0, remainingNewSlots);
+
+        return { dueWords, newWords, learnedTodayCount: learnedToday.length, goal };
+      }
+
+      /* =========================================================
+         4. SPEECH SYNTHESIS (NORMAL + SLOW) & RECOGNITION
+      ========================================================= */
+      let availableVoices = [];
+      function refreshVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        availableVoices = voices.filter((v) => /^en/i.test(v.lang));
+        if (!availableVoices.length) availableVoices = voices;
+      }
+
+      if ("speechSynthesis" in window) {
+        refreshVoices();
+        window.speechSynthesis.onvoiceschanged = refreshVoices;
+      }
+
+      function speakText(text, mode = "normal") {
+        if (!text) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("Audio not supported on this browser.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "en-US";
+        utter.rate = mode === "slow" ? (state.settings.slowRate || 0.62) : (state.settings.normalRate || 0.95);
+        if (state.settings.voiceURI && availableVoices.length) {
+          const found = availableVoices.find((v) => v.voiceURI === state.settings.voiceURI);
+          if (found) utter.voice = found;
+        } else if (availableVoices.length) {
+          const preferred = availableVoices.find((v) => /en-(US|GB|IN)/i.test(v.lang)) || availableVoices[0];
+          if (preferred) utter.voice = preferred;
+        }
+        window.speechSynthesis.speak(utter);
+      }
+
+      function speakDialogue(wordId, mode = "normal") {
+        const w = WORD_BY_ID[wordId];
+        if (!w || !w.dialogue || !w.dialogue.lines) return;
+        if (!("speechSynthesis" in window)) {
+          showToast("Audio not supported on this browser.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        w.dialogue.lines.forEach((line) => {
+          const u = new SpeechSynthesisUtterance(line.en);
+          u.lang = "en-US";
+          u.rate = mode === "slow" ? (state.settings.slowRate || 0.62) : (state.settings.normalRate || 0.95);
+          if (state.settings.voiceURI && availableVoices.length) {
+            const found = availableVoices.find((v) => v.voiceURI === state.settings.voiceURI);
+            if (found) u.voice = found;
+          }
+          window.speechSynthesis.speak(u);
+        });
+      }
+
+      function audioButtonsHtml(text, labelNormal = "🔊", labelSlow = "🐢") {
+        const safe = esc(text);
+        return `
+          <button type="button" class="btn btn-sm" data-speak="${safe}" data-rate="normal" title="Play normal speed">${labelNormal}</button>
+          <button type="button" class="btn btn-sm" data-speak="${safe}" data-rate="slow" title="Play slow speed">${labelSlow}</button>
+        `;
+      }
+
+      /* =========================================================
+         5. TOP BADGES & NAVIGATION
+      ========================================================= */
+      function updateTopBadges() {
+        const q = getTodayQueue();
+        const dueTotal = q.dueWords.length + q.newWords.length;
+        const streakVal = getDisplayStreak();
+
+        document.getElementById("streakPill").textContent = `🔥 ${streakVal}d`;
+        document.getElementById("loadedWordsSummary").textContent =
+          `${ALL_WORDS.length} Oxford words • ${q.learnedTodayCount}/${q.goal} today`;
+
+        const todayBadge = document.getElementById("navTodayBadge");
+        if (dueTotal > 0) {
+          todayBadge.textContent = dueTotal > 99 ? "99+" : dueTotal;
+          todayBadge.classList.remove("hidden");
+        } else {
+          todayBadge.classList.add("hidden");
+        }
+
+        const activeStuck = state.stuckList.filter((s) => !s.mastered).length;
+        const stuckBadge = document.getElementById("navStuckBadge");
+        if (activeStuck > 0) {
+          stuckBadge.textContent = activeStuck;
+          stuckBadge.classList.remove("hidden");
+        } else {
+          stuckBadge.classList.add("hidden");
+        }
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tab === ui.tab);
+        });
+      }
+
+      /* =========================================================
+         6. RENDERERS FOR EACH TAB
+      ========================================================= */
+      function render() {
+        applyThemeAndScale();
+        updateTopBadges();
+        const main = document.getElementById("appMain");
+        if (ui.tab === "today") main.innerHTML = renderTodayTab();
+        else if (ui.tab === "words") main.innerHTML = renderWordsTab();
+        else if (ui.tab === "speak") main.innerHTML = renderSpeakTab();
+        else if (ui.tab === "situations") main.innerHTML = renderSituationsTab();
+        else if (ui.tab === "stuck") main.innerHTML = renderStuckTab();
+      }
+
+      function renderTodayTab() {
+        const q = getTodayQueue();
+        const totalLearned = Object.keys(state.srs).length;
+        const masteredCount = ALL_WORDS.filter((w) => getWordStatus(w.id) === "MASTERED").length;
+        const pct = q.goal > 0 ? Math.min(100, Math.round((q.learnedTodayCount / q.goal) * 100)) : 100;
+
+        let html = `
+          <section class="card">
+            <div class="row-between">
+              <div>
+                <h2 style="margin:0;font-size:1.18rem;">Today's Speaking Plan</h2>
+                <p class="ml muted" style="margin:2px 0 0;">ഇന്ന് പഠിക്കേണ്ട പുതിയ വാക്കുകളും റിവിഷനും</p>
+              </div>
+              <span class="badge badge-level">${q.learnedTodayCount} / ${q.goal} New</span>
+            </div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <div class="row-between muted" style="font-size:0.82rem;">
+              <span>${q.dueWords.length} due for revision</span>
+              <span>${q.newWords.length} new left today</span>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <strong>${totalLearned}/${ALL_WORDS.length}</strong>
+                <span>Started</span>
+              </div>
+              <div class="stat-box">
+                <strong>${masteredCount}</strong>
+                <span>Mastered</span>
+              </div>
+              <div class="stat-box">
+                <strong>${state.favourites.length}</strong>
+                <span>Favourites</span>
+              </div>
+            </div>
+
+            <div class="row mt-2">
+              <button class="btn btn-primary" style="flex:1;" id="startSpeakTodayBtn">🎙️ Speak Mode</button>
+              <button class="btn btn-accent" style="flex:1;" id="startQuizTodayBtn">🧠 Quick Quiz</button>
+              <button class="btn" id="quickAddStuckBtn">+ Stuck</button>
+            </div>
+          </section>
+        `;
+
+        if (q.dueWords.length > 0) {
+          html += `<h3 class="section-title"><span>🔁 Due for Spaced Revision (${q.dueWords.length})</span></h3>`;
+          html += q.dueWords.map((w) => renderWordListItem(w, "DUE")).join("");
+        }
+
+        if (q.newWords.length > 0) {
+          html += `<h3 class="section-title"><span>✨ Today's New Words (${q.newWords.length})</span></h3>`;
+          html += q.newWords.map((w) => renderWordListItem(w, "NEW")).join("");
+        }
+
+        if (q.dueWords.length === 0 && q.newWords.length === 0) {
+          const remainingUnseen = ALL_WORDS.filter((w) => !state.srs[w.id]).length;
+          html += `
+            <section class="card" style="text-align:center;">
+              <div style="font-size:2.2rem;">🎉</div>
+              <h3 style="margin:6px 0;">All caught up for today!</h3>
+              <p class="ml muted" style="margin:0 0 12px;">ഇന്നത്തെ ടാർഗറ്റ് പൂർത്തിയായി! സൂപ്പർ!</p>
+              <div class="row" style="justify-content:center;">
+                ${remainingUnseen > 0 ? `<button class="btn btn-primary" id="learnExtraBtn">+ Learn 5 Extra Words</button>` : ""}
+                <button class="btn btn-accent" id="startQuizAnyBtn">🧠 Practice Quiz</button>
+              </div>
+            </section>
+          `;
+        }
+
+        return html;
+      }
+
+      function renderWordListItem(w, overrideBadge) {
+        const isFav = state.favourites.includes(w.id);
+        const status = overrideBadge || getWordStatus(w.id);
+        const mlDisplay = state.customMl[w.id] || w.meaningMl;
+        let statusBadge = "";
+        if (status === "DUE") statusBadge = `<span class="badge badge-due">Review Due</span>`;
+        else if (status === "MASTERED") statusBadge = `<span class="badge badge-mastered">Mastered</span>`;
+        else if (status === "LEARNING") {
+          const rec = state.srs[w.id];
+          statusBadge = `<span class="badge">Next: ${rec.intervalDays}d</span>`;
+        }
+
+        return `
+          <div class="word-item" data-open-word="${esc(w.id)}">
+            <div class="word-item-main">
+              <div class="word-item-title">
+                <span>${esc(w.word)}</span>
+                <span class="badge badge-level">${esc(w.level)}</span>
+                <span class="badge">${esc(w.pos)}</span>
+                ${statusBadge}
+                ${w.mlUnsure ? `<span class="badge badge-unsure" title="Malayalam note attached">? ML</span>` : ""}
+              </div>
+              <div class="word-item-ml ml">${esc(mlDisplay)}</div>
+            </div>
+            <div class="row" style="flex-shrink:0;" onclick="event.stopPropagation()">
+              <button class="icon-btn" data-speak="${esc(w.speakText || w.word)}" data-rate="normal" title="Listen">🔊</button>
+              <button class="icon-btn" data-toggle-fav="${esc(w.id)}" title="Favourite">${isFav ? "⭐" : "☆"}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderWordsTab() {
+        const levels = ["ALL", "A1", "A2", "B1", "B2"];
+        const statuses = [
+          { id: "ALL", label: "All" },
+          { id: "NEW", label: "New" },
+          { id: "DUE", label: "Due" },
+          { id: "MASTERED", label: "Mastered" },
+          { id: "FAV", label: "⭐ Favourites" },
+          { id: "UNSURE", label: "? ML Check" }
+        ];
+
+        const q = ui.search.trim().toLowerCase();
+        const filtered = ALL_WORDS.filter((w) => {
+          if (ui.levelFilter !== "ALL" && w.level !== ui.levelFilter) return false;
+          const st = getWordStatus(w.id);
+          if (ui.statusFilter === "NEW" && st !== "NEW") return false;
+          if (ui.statusFilter === "DUE" && st !== "DUE") return false;
+          if (ui.statusFilter === "MASTERED" && st !== "MASTERED") return false;
+          if (ui.statusFilter === "FAV" && !state.favourites.includes(w.id)) return false;
+          if (ui.statusFilter === "UNSURE" && !w.mlUnsure) return false;
+
+          if (q) {
+            const ml = (state.customMl[w.id] || w.meaningMl || "").toLowerCase();
+            const haystack = [
+              w.word,
+              w.pos,
+              w.meaningEn,
+              ml,
+              ...(w.examples || []).map((e) => e.en + " " + e.ml),
+              ...(w.phrases || []).map((p) => p.phrase + " " + p.meaningMl)
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+
+        return `
+          <section class="card" style="padding:12px;">
+            <input class="input" id="wordSearchInput" type="search" placeholder="Search English or മലയാളം…" value="${esc(ui.search)}" />
+            <div class="chips mt-2">
+              ${levels.map((lv) => `<button class="chip ${ui.levelFilter === lv ? "active" : ""}" data-level-filter="${lv}">${lv === "ALL" ? "All Levels" : lv}</button>`).join("")}
+            </div>
+            <div class="chips mt-1">
+              ${statuses.map((s) => `<button class="chip ${ui.statusFilter === s.id ? "active" : ""}" data-status-filter="${s.id}">${s.label}</button>`).join("")}
+            </div>
+          </section>
+          <div class="section-title">
+            <span>Showing ${filtered.length} of ${ALL_WORDS.length} words</span>
+            <span style="text-transform:none;font-weight:500;">${batches.length} batch${batches.length === 1 ? "" : "es"} (${ALL_WORDS.length} words)</span>
+          </div>
+          ${filtered.length ? filtered.map((w) => renderWordListItem(w)).join("") : `<div class="card muted" style="text-align:center;">No words match your filter.</div>`}
+        `;
+      }
+
+      function getSpeakDeck() {
+        if (ui.speakSource === "queue") {
+          const q = getTodayQueue();
+          const list = [...q.dueWords, ...q.newWords];
+          return list.length ? list : ALL_WORDS;
+        }
+        if (ui.speakSource === "fav") {
+          return ALL_WORDS.filter((w) => state.favourites.includes(w.id));
+        }
+        if (ui.speakSource === "stuck") {
+          return state.stuckList.filter((s) => !s.mastered);
+        }
+        return ALL_WORDS;
+      }
+
+      function renderSpeakTab() {
+        const deck = getSpeakDeck();
+        const sources = [
+          { id: "queue", label: "Today's Queue" },
+          { id: "all", label: "All Words" },
+          { id: "fav", label: "⭐ Favourites" },
+          { id: "stuck", label: `🧩 Stuck (${state.stuckList.filter((s) => !s.mastered).length})` }
+        ];
+
+        let body = "";
+        if (!deck.length) {
+          body = `
+            <div class="card" style="text-align:center;">
+              <p class="muted">No items in this deck yet. Try "All Words" or add something to your Stuck List!</p>
+            </div>
+          `;
+        } else {
+          if (ui.speakIndex >= deck.length) ui.speakIndex = 0;
+          const item = deck[ui.speakIndex];
+          const isStuckDeck = ui.speakSource === "stuck";
+          const hasMic = ("SpeechRecognition" in window) || ("webkitSpeechRecognition" in window);
+
+          if (isStuckDeck) {
+            body = `
+              <div class="card speak-stage">
+                <div class="row-between mb-2">
+                  <span class="badge badge-level">${esc(item.context || "Real Life")}</span>
+                  <span class="muted" style="font-size:0.82rem;">${ui.speakIndex + 1} / ${deck.length}</span>
+                </div>
+                <p class="muted" style="font-size:0.82rem;margin:0 0 6px;">Say this in natural English:</p>
+                <div class="ml-lg mb-2">${esc(item.promptMl)}</div>
+                ${item.note ? `<p class="muted" style="font-size:0.84rem;">Note: ${esc(item.note)}</p>` : ""}
+
+                ${!ui.speakRevealed ? `
+                  <div class="row mt-2" style="justify-content:center;">
+                    ${hasMic ? `<button class="btn btn-purple" id="micCheckBtn">🎤 Test My Voice</button>` : ""}
+                    <button class="btn btn-primary" id="revealSpeakBtn">👀 Reveal Answer</button>
+                  </div>
+                  ${ui.speakSpeechResult ? `<div class="sub-block mt-2">Heard: <strong>${esc(ui.speakSpeechResult)}</strong></div>` : ""}
+                ` : `
+                  <div class="sub-block mt-2" style="border:1px solid var(--primary);">
+                    <div style="font-size:1.35rem;font-weight:800;margin-bottom:8px;">${esc(item.english || "(No English saved yet — edit in Stuck List)")}</div>
+                    ${item.english ? `<div class="row" style="justify-content:center;">${audioButtonsHtml(item.english, "🔊 Normal", "🐢 Slow")}</div>` : ""}
+                  </div>
+                  <div class="row mt-2" style="justify-content:center;">
+                    <button class="btn btn-success" data-mark-stuck-mastered="${esc(item.id)}">✅ Mastered</button>
+                    <button class="btn btn-primary" id="nextSpeakCardBtn">Next →</button>
+                  </div>
+                `}
+              </div>
+            `;
+          } else {
+            const w = item;
+            const ex = (w.examples && w.examples[ui.speakIndex % w.examples.length]) || null;
+            const showExampleMode = ui.speakPromptType === "example" && ex;
+            const mlPrompt = showExampleMode ? ex.ml : (state.customMl[w.id] || w.meaningMl);
+            const targetEn = showExampleMode ? ex.en : w.word;
+            const speakTarget = showExampleMode ? ex.en : (w.speakText || w.word);
+
+            body = `
+              <div class="card speak-stage">
+                <div class="row-between mb-2">
+                  <span class="badge badge-level">${esc(w.level)} • ${esc(w.pos)}</span>
+                  <button class="btn btn-sm" id="toggleSpeakModeTypeBtn">
+                    ${showExampleMode ? "Mode: Full Sentence" : "Mode: Word Meaning"}
+                  </button>
+                  <span class="muted" style="font-size:0.82rem;">${ui.speakIndex + 1} / ${deck.length}</span>
+                </div>
+
+                <p class="muted" style="font-size:0.84rem;margin:4px 0;">
+                  ${showExampleMode ? `Say this sentence in English (${esc(ex.context)}):` : "Say the English word for this Malayalam:"}
+                </p>
+                <div class="ml-lg" style="margin:12px 0;">${esc(mlPrompt)}</div>
+
+                ${!ui.speakRevealed ? `
+                  <div class="row mt-2" style="justify-content:center;">
+                    ${hasMic ? `<button class="btn btn-purple" id="micCheckBtn">🎤 Mic Check</button>` : ""}
+                    <button class="btn btn-primary" id="revealSpeakBtn">👀 Reveal Answer</button>
+                  </div>
+                  ${ui.speakSpeechResult ? `<div class="sub-block mt-2">Heard: <strong>${esc(ui.speakSpeechResult)}</strong></div>` : ""}
+                ` : `
+                  <div class="sub-block mt-2" style="border:1px solid var(--primary);text-align:left;">
+                    <div class="row-between">
+                      <div>
+                        <div style="font-size:1.45rem;font-weight:800;">${esc(targetEn)}</div>
+                        <div class="muted" style="font-size:0.86rem;">${esc(w.pronunciationHint)}</div>
+                      </div>
+                      <div class="row">${audioButtonsHtml(speakTarget, "🔊", "🐢")}</div>
+                    </div>
+                    ${w.textbookVsNatural ? `
+                      <div class="mt-2" style="font-size:0.88rem;">
+                        <strong>Natural style:</strong> ${esc(w.textbookVsNatural.natural)}
+                      </div>
+                    ` : ""}
+                    <div class="row mt-2">
+                      <button class="btn btn-sm" data-open-word="${esc(w.id)}">📖 Full Details</button>
+                      <button class="btn btn-sm btn-danger" data-send-word-stuck="${esc(w.id)}">🧩 I got stuck</button>
+                    </div>
+                  </div>
+                  <div class="srs-bar">
+                    <button class="srs-btn" data-speak-rate="0" data-word-id="${esc(w.id)}">Again<small>Today</small></button>
+                    <button class="srs-btn" data-speak-rate="1" data-word-id="${esc(w.id)}">Hard<small>1d</small></button>
+                    <button class="srs-btn" data-speak-rate="2" data-word-id="${esc(w.id)}">Good<small>1–3d</small></button>
+                    <button class="srs-btn" data-speak-rate="3" data-word-id="${esc(w.id)}">Easy<small>3–6d</small></button>
+                  </div>
+                `}
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <section class="card" style="padding:12px;">
+            <div class="row-between mb-1">
+              <strong style="font-size:0.95rem;">🎙️ Speak Mode</strong>
+              <span class="muted" style="font-size:0.78rem;">Read Malayalam → Say English aloud → Reveal</span>
+            </div>
+            <div class="chips">
+              ${sources.map((s) => `<button class="chip ${ui.speakSource === s.id ? "active" : ""}" data-speak-source="${s.id}">${s.label}</button>`).join("")}
+            </div>
+          </section>
+          ${body}
+        `;
+      }
+
+      function renderSituationsTab() {
+        const categories = ["ALL", "Office", "Campus & Life"];
+        const visiblePacks = SITUATIONS.filter((s) => ui.situationFilter === "ALL" || s.category === ui.situationFilter);
+        const active = visiblePacks.find((s) => s.id === ui.activeSituationId) || visiblePacks[0];
+
+        return `
+          <section class="card" style="padding:12px;">
+            <div class="chips mb-2">
+              ${categories.map((c) => `<button class="chip ${ui.situationFilter === c ? "active" : ""}" data-sit-cat="${esc(c)}">${c === "ALL" ? "All Situations" : esc(c)}</button>`).join("")}
+            </div>
+            <div class="chips">
+              ${visiblePacks.map((s) => `<button class="chip ${active && active.id === s.id ? "active" : ""}" data-sit-id="${esc(s.id)}">${s.icon} ${esc(s.title)}</button>`).join("")}
+            </div>
+          </section>
+          ${active ? `
+            <section class="card">
+              <div class="row-between mb-2">
+                <div>
+                  <h2 style="margin:0;font-size:1.2rem;">${active.icon} ${esc(active.title)}</h2>
+                  <div class="ml muted">${esc(active.titleMl)}</div>
+                </div>
+                <span class="badge badge-level">${esc(active.category)}</span>
+              </div>
+              ${active.phrases.map((p) => `
+                <div class="sub-block" style="margin-bottom:12px;">
+                  <div class="row-between">
+                    <span class="context-tag">${esc(p.context)}</span>
+                    <div class="row">
+                      ${audioButtonsHtml(p.natural, "🔊 Normal", "🐢 Slow")}
+                      <button class="btn btn-sm" data-save-sit-stuck="${esc(p.ml)}" data-sit-en="${esc(p.natural)}" data-sit-ctx="${esc(active.title)}" title="Save to Stuck List">+ Stuck</button>
+                    </div>
+                  </div>
+                  <div class="ml mt-1" style="font-weight:600;">${esc(p.ml)}</div>
+                  <div class="compare-grid mt-2">
+                    <div class="compare-box textbook">
+                      <small style="font-weight:700;">❌ Textbook / Literal</small>
+                      <div style="margin-top:3px;">${esc(p.textbook)}</div>
+                    </div>
+                    <div class="compare-box natural">
+                      <small style="font-weight:700;">✅ Natural Everyday</small>
+                      <div style="margin-top:3px;font-weight:600;">${esc(p.natural)}</div>
+                    </div>
+                  </div>
+                  <div class="muted mt-1" style="font-size:0.84rem;">💡 ${esc(p.note)}</div>
+                </div>
+              `).join("")}
+            </section>
+          ` : ""}
+        `;
+      }
+
+      function renderStuckTab() {
+        const items = state.stuckList.filter((s) => {
+          if (ui.stuckFilter === "active") return !s.mastered;
+          if (ui.stuckFilter === "mastered") return !!s.mastered;
+          return true;
+        });
+
+        return `
+          <section class="card">
+            <div class="row-between">
+              <div>
+                <h2 style="margin:0;font-size:1.15rem;">🧩 My Stuck List</h2>
+                <p class="ml muted" style="margin:2px 0 0;">പറയാൻ ബുദ്ധിമുട്ടിയ കാര്യങ്ങൾ ഇവിടെ സേവ് ചെയ്യാം</p>
+              </div>
+              <button class="btn btn-primary" id="openAddStuckModalBtn">+ Add New</button>
+            </div>
+            <div class="chips mt-2">
+              <button class="chip ${ui.stuckFilter === "active" ? "active" : ""}" data-stuck-filter="active">Need Practice (${state.stuckList.filter((s) => !s.mastered).length})</button>
+              <button class="chip ${ui.stuckFilter === "mastered" ? "active" : ""}" data-stuck-filter="mastered">Mastered (${state.stuckList.filter((s) => s.mastered).length})</button>
+              <button class="chip ${ui.stuckFilter === "all" ? "active" : ""}" data-stuck-filter="all">All (${state.stuckList.length})</button>
+            </div>
+          </section>
+          ${items.length ? items.map((item) => `
+            <div class="card">
+              <div class="row-between">
+                <span class="badge badge-level">${esc(item.context || "General")}</span>
+                <div class="row">
+                  ${item.english ? audioButtonsHtml(item.english, "🔊", "🐢") : ""}
+                  <button class="btn btn-sm ${item.mastered ? "btn-success" : ""}" data-toggle-stuck-mastered="${esc(item.id)}">${item.mastered ? "✅ Mastered" : "Mark Done"}</button>
+                  <button class="btn btn-sm btn-danger" data-delete-stuck="${esc(item.id)}">🗑️</button>
+                </div>
+              </div>
+              <div class="ml mt-2" style="font-weight:600;">${esc(item.promptMl)}</div>
+              ${item.english ? `<div class="sub-block mt-2"><strong>English:</strong> ${esc(item.english)}</div>` : `<div class="muted mt-1" style="font-size:0.84rem;">No English answer saved yet — tap Edit to add one!</div>`}
+              ${item.note ? `<div class="muted mt-1" style="font-size:0.84rem;">📝 ${esc(item.note)}</div>` : ""}
+              <div class="row mt-2">
+                <button class="btn btn-sm" data-edit-stuck="${esc(item.id)}">✏️ Edit</button>
+              </div>
+            </div>
+          `).join("") : `
+            <div class="card" style="text-align:center;">
+              <p class="ml muted">സംസാരിക്കുമ്പോൾ പെട്ടെന്ന് വായിൽ വരാതിരുന്ന ഇംഗ്ലീഷ് വാചകങ്ങൾ '+' അമർത്തി ഇവിടെ ചേർക്കുക!</p>
+              <p class="muted" style="font-size:0.86rem;">Whenever you get stuck speaking at college, on the turf, at work, or with friends, save it here and practice it in Speak Mode.</p>
+            </div>
+          `}
+        `;
+      }
+
+      /* =========================================================
+         7. MODALS: WORD DETAIL, QUIZ, STUCK FORM, SETTINGS
+      ========================================================= */
+      function openModal(html) {
+        document.getElementById("modalContent").innerHTML = html;
+        document.getElementById("modalBackdrop").classList.add("open");
+      }
+
+      function closeModal() {
+        document.getElementById("modalBackdrop").classList.remove("open");
+      }
+
+      function openWordModal(wordId, showMore = false) {
+        const w = WORD_BY_ID[wordId];
+        if (!w) return;
+        const isFav = state.favourites.includes(w.id);
+        const rec = state.srs[w.id];
+        const mlDisplay = state.customMl[w.id] || w.meaningMl;
+        const personalNote = state.notes[w.id] || "";
+        const firstTwoExamples = (w.examples || []).slice(0, 2);
+        const thirdExample = (w.examples || [])[2] || null;
+
+        const html = `
+          <div class="word-hero">
+            <div class="row-between">
+              <div class="row">
+                <span class="badge badge-level">${esc(w.level)}</span>
+                <span class="badge">${esc(w.pos)}</span>
+                ${rec ? `<span class="badge badge-mastered">Next review: ${rec.intervalDays}d</span>` : `<span class="badge">New Word</span>`}
+              </div>
+              <div class="row">
+                <button class="icon-btn" data-toggle-fav-modal="${esc(w.id)}" title="Favourite">${isFav ? "⭐" : "☆"}</button>
+                <button class="icon-btn" id="closeModalBtn" title="Close">✕</button>
+              </div>
+            </div>
+
+            <div class="word-title-lg">${esc(w.word)}</div>
+
+            <div class="row mt-1">
+              ${audioButtonsHtml(w.speakText || w.word, "🔊 Normal", "🐢 Slow")}
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <h4 class="section-title">Meaning</h4>
+            <div>${esc(w.meaningEn)}</div>
+            <div class="ml-lg mt-1" style="color:var(--primary);">${esc(mlDisplay)}</div>
+            ${state.customMl[w.id] ? `<div class="muted" style="font-size:0.78rem;">(Custom Malayalam saved by you)</div>` : ""}
+          </div>
+
+          <div class="mb-2">
+            <h4 class="section-title">Examples (2)</h4>
+            ${firstTwoExamples.map((ex) => `
+              <div class="sub-block">
+                <div class="row-between">
+                  <span class="context-tag">${esc(ex.context)}</span>
+                  <div class="row">${audioButtonsHtml(ex.en, "🔊", "🐢")}</div>
+                </div>
+                <div style="font-weight:600;margin-top:2px;">${esc(ex.en)}</div>
+                <div class="ml muted mt-1">${esc(ex.ml)}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <button type="button" class="btn btn-block mb-2" id="toggleShowMoreBtn" aria-expanded="${showMore ? "true" : "false"}">
+            ${showMore ? "▲ Show less" : "▼ Show more (Natural vs Textbook, Phrases, Dialogue, IPA…)"}
+          </button>
+
+          <div id="wordMoreSection" class="${showMore ? "" : "hidden"}">
+            <div class="pron-box mb-2">
+              <div><strong>IPA:</strong> ${esc(w.ipa)}</div>
+              <div class="ml" style="font-size:0.98rem;"><strong>Say it like:</strong> ${esc(w.pronunciationHint)}</div>
+              <div class="row mt-2">
+                <button class="btn btn-sm btn-danger" data-send-word-stuck="${esc(w.id)}">🧩 Add to Stuck List</button>
+              </div>
+            </div>
+
+            ${w.mlUnsure ? `
+              <div class="sub-block mb-2" style="background:var(--accent-soft);border:1px solid rgba(245,158,11,0.35);">
+                <div class="row-between">
+                  <strong>⚠️ Malayalam Nuance Check</strong>
+                  <button class="btn btn-sm" data-edit-custom-ml="${esc(w.id)}">✏️ Edit My Malayalam</button>
+                </div>
+                <div style="font-size:0.86rem;margin-top:4px;">${esc(w.mlNote)}</div>
+              </div>
+            ` : `
+              <div class="row mb-2">
+                <button class="btn btn-sm" data-edit-custom-ml="${esc(w.id)}">✏️ Edit Malayalam</button>
+              </div>
+            `}
+
+            ${thirdExample ? `
+              <div class="mb-2">
+                <h4 class="section-title">One More Example</h4>
+                <div class="sub-block">
+                  <div class="row-between">
+                    <span class="context-tag">${esc(thirdExample.context)}</span>
+                    <div class="row">${audioButtonsHtml(thirdExample.en, "🔊", "🐢")}</div>
+                  </div>
+                  <div style="font-weight:600;margin-top:2px;">${esc(thirdExample.en)}</div>
+                  <div class="ml muted mt-1">${esc(thirdExample.ml)}</div>
+                </div>
+              </div>
+            ` : ""}
+
+            ${w.textbookVsNatural ? `
+              <div class="mb-2">
+                <h4 class="section-title">🎬 Textbook vs Natural (Movies & Real Talk)</h4>
+                <div class="compare-grid">
+                  <div class="compare-box textbook">
+                    <small style="font-weight:700;">❌ Textbook Style</small>
+                    <div class="mt-1">${esc(w.textbookVsNatural.textbook)}</div>
+                  </div>
+                  <div class="compare-box natural">
+                    <div class="row-between">
+                      <small style="font-weight:700;">✅ Natural Style</small>
+                      <div class="row">${audioButtonsHtml(w.textbookVsNatural.natural, "🔊", "🐢")}</div>
+                    </div>
+                    <div class="mt-1" style="font-weight:600;">${esc(w.textbookVsNatural.natural)}</div>
+                  </div>
+                </div>
+                <div class="sub-block mt-1">
+                  <div style="font-size:0.88rem;">💡 ${esc(w.textbookVsNatural.noteEn)}</div>
+                  <div class="ml muted mt-1">${esc(w.textbookVsNatural.noteMl)}</div>
+                </div>
+              </div>
+            ` : ""}
+
+            ${(w.phrases && w.phrases.length) ? `
+              <div class="mb-2">
+                <h4 class="section-title">Common Phrases & Phrasal Verbs</h4>
+                ${w.phrases.map((p) => `
+                  <div class="sub-block">
+                    <div class="row-between">
+                      <strong>${esc(p.phrase)}</strong>
+                      <div class="row">${audioButtonsHtml(p.exampleEn || p.phrase, "🔊", "🐢")}</div>
+                    </div>
+                    <div style="font-size:0.88rem;">${esc(p.meaningEn)} — <span class="ml">${esc(p.meaningMl)}</span></div>
+                    ${p.exampleEn ? `<div class="muted mt-1" style="font-size:0.86rem;">"${esc(p.exampleEn)}"<br><span class="ml">${esc(p.exampleMl)}</span></div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            ${w.dialogue ? `
+              <div class="mb-2">
+                <h4 class="section-title">
+                  <span>🎥 Mini Dialogue (${esc(w.dialogue.scene)})</span>
+                  <span class="row">
+                    <button class="btn btn-sm" data-play-dialogue="${esc(w.id)}" data-rate="normal">🔊 Play Scene</button>
+                    <button class="btn btn-sm" data-play-dialogue="${esc(w.id)}" data-rate="slow">🐢 Slow</button>
+                  </span>
+                </h4>
+                ${(w.dialogue.lines || []).map((ln) => `
+                  <div class="dialogue-line">
+                    <div class="row-between">
+                      <span class="dialogue-speaker">${esc(ln.speaker)}</span>
+                      <div class="row">${audioButtonsHtml(ln.en, "🔊", "🐢")}</div>
+                    </div>
+                    <div style="font-weight:600;">${esc(ln.en)}</div>
+                    <div class="ml muted">${esc(ln.ml)}</div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+
+            ${w.joke ? `
+              <div class="mb-2">
+                <h4 class="section-title">😄 Light Joke</h4>
+                <div class="sub-block">
+                  <div>${esc(w.joke.en)}</div>
+                  <div class="ml muted mt-1">${esc(w.joke.ml)}</div>
+                </div>
+              </div>
+            ` : ""}
+
+            ${w.quote ? `
+              <div class="mb-2">
+                <h4 class="section-title">📜 Classic Quote (Public Domain)</h4>
+                <div class="quote-box">
+                  <div style="font-style:italic;">"${esc(w.quote.text)}"</div>
+                  <div style="font-size:0.84rem;font-weight:700;margin-top:4px;">— ${esc(w.quote.author)}</div>
+                </div>
+              </div>
+            ` : ""}
+
+            <div class="mb-2">
+              <h4 class="section-title">📝 My Memory Note</h4>
+              <div class="row">
+                <input class="input" id="personalNoteInput" style="flex:1;" placeholder="Add a Manglish trick or personal reminder…" value="${esc(personalNote)}" />
+                <button class="btn btn-primary" data-save-note="${esc(w.id)}">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-2" style="border-top:1px solid var(--border);padding-top:12px;">
+            <div class="section-title" style="margin-bottom:6px;">Mark Progress (Spaced Repetition)</div>
+            <div class="srs-bar">
+              <button class="srs-btn" data-modal-rate="0" data-word-id="${esc(w.id)}">Again<small>Today</small></button>
+              <button class="srs-btn" data-modal-rate="1" data-word-id="${esc(w.id)}">Hard<small>1d</small></button>
+              <button class="srs-btn" data-modal-rate="2" data-word-id="${esc(w.id)}">Good<small>1–3d</small></button>
+              <button class="srs-btn" data-modal-rate="3" data-word-id="${esc(w.id)}">Easy<small>3–6d</small></button>
+            </div>
+          </div>
+        `;
+        openModal(html);
+      }
+
+      /* ---------------- QUIZ ENGINE ---------------- */
+      let quizSession = null;
+
+      function startQuiz(scope = "all") {
+        let pool = ALL_WORDS;
+        if (scope === "learned") {
+          const learned = ALL_WORDS.filter((w) => !!state.srs[w.id]);
+          if (learned.length >= 4) pool = learned;
+        } else if (scope === "fav") {
+          const favs = ALL_WORDS.filter((w) => state.favourites.includes(w.id));
+          if (favs.length >= 4) pool = favs;
+        }
+        if (pool.length < 4) {
+          showToast("Need at least 4 words in this pool to run a quiz.");
+          return;
+        }
+
+        const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, Math.min(8, pool.length));
+        const questions = shuffled.map((w, idx) => {
+          const others = ALL_WORDS.filter((x) => x.id !== w.id).sort(() => Math.random() - 0.5).slice(0, 3);
+          const qType = idx % 3; // 0: En->Ml, 1: Ml->En, 2: Natural vs Textbook
+          if (qType === 0) {
+            const opts = [w, ...others].sort(() => Math.random() - 0.5).map((o) => ({
+              label: state.customMl[o.id] || o.meaningMl,
+              isMl: true,
+              correct: o.id === w.id
+            }));
+            return {
+              word: w,
+              prompt: `What is the spoken Malayalam meaning of "${w.word}"?`,
+              speak: w.speakText || w.word,
+              options: opts
+            };
+          } else if (qType === 1) {
+            const opts = [w, ...others].sort(() => Math.random() - 0.5).map((o) => ({
+              label: o.word,
+              isMl: false,
+              correct: o.id === w.id
+            }));
+            return {
+              word: w,
+              prompt: `Which English word matches: "${state.customMl[w.id] || w.meaningMl}"?`,
+              speak: null,
+              options: opts
+            };
+          } else {
+            const nat = w.textbookVsNatural ? w.textbookVsNatural.natural : w.examples[0].en;
+            const tb = w.textbookVsNatural ? w.textbookVsNatural.textbook : "I am doing this action properly.";
+            const opts = [
+              { label: nat, isMl: false, correct: true },
+              { label: tb, isMl: false, correct: false }
+            ].sort(() => Math.random() - 0.5);
+            return {
+              word: w,
+              prompt: `Which sounds more natural in movies / everyday speech for "${w.word}"?`,
+              speak: nat,
+              options: opts
+            };
+          }
+        });
+
+        quizSession = { questions, index: 0, score: 0, answered: false, missed: [] };
+        renderQuizModal();
+      }
+
+      function renderQuizModal() {
+        const s = quizSession;
+        if (!s) return;
+
+        if (s.index >= s.questions.length) {
+          touchStreak();
+          saveState();
+          updateTopBadges();
+          openModal(`
+            <div class="row-between mb-2">
+              <h2 style="margin:0;">🧠 Quiz Complete!</h2>
+              <button class="icon-btn" id="closeModalBtn">✕</button>
+            </div>
+            <div style="text-align:center;padding:14px 0;">
+              <div style="font-size:2.4rem;font-weight:800;color:var(--primary);">${s.score} / ${s.questions.length}</div>
+              <p class="ml muted">${s.score >= s.questions.length - 1 ? "കിടിലൻ! സൂപ്പർ സ്കോർ!" : "നല്ല ശ്രമം! തെറ്റിയ വാക്കുകൾ Stuck List-ൽ ചേർക്കാം."}</p>
+            </div>
+            ${s.missed.length ? `
+              <div class="mb-2">
+                <h4 class="section-title">Missed Words</h4>
+                ${s.missed.map((w) => `
+                  <div class="row-between sub-block">
+                    <span><strong>${esc(w.word)}</strong> — <span class="ml">${esc(w.meaningMl)}</span></span>
+                    <button class="btn btn-sm btn-danger" data-send-word-stuck="${esc(w.id)}">+ Stuck</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+            <div class="row">
+              <button class="btn btn-primary" style="flex:1;" id="retryQuizBtn">🔁 Play Again</button>
+              <button class="btn" style="flex:1;" id="closeModalBtn2">Done</button>
+            </div>
+          `);
+          return;
+        }
+
+        const q = s.questions[s.index];
+        openModal(`
+          <div class="row-between mb-2">
+            <span class="badge badge-level">Question ${s.index + 1} / ${s.questions.length}</span>
+            <div class="row">
+              <span class="badge">Score: ${s.score}</span>
+              <button class="icon-btn" id="closeModalBtn">✕</button>
+            </div>
+          </div>
+          <div class="mb-2" style="font-size:1.08rem;font-weight:700;">${esc(q.prompt)}</div>
+          ${q.speak ? `<div class="row mb-2">${audioButtonsHtml(q.speak, "🔊 Listen", "🐢 Slow")}</div>` : ""}
+          <div id="quizOptionsWrap">
+            ${q.options.map((opt, i) => `
+              <button class="quiz-option ${opt.isMl ? "ml" : ""}" data-quiz-opt="${i}">${esc(opt.label)}</button>
+            `).join("")}
+          </div>
+          <div id="quizNextArea" class="hidden mt-2">
+            <button class="btn btn-primary btn-block" id="quizNextBtn">Next Question →</button>
+          </div>
+        `);
+      }
+
+      /* ---------------- STUCK ADD/EDIT MODAL ---------------- */
+      function openStuckFormModal(editId = null) {
+        const existing = editId ? state.stuckList.find((x) => x.id === editId) : null;
+        const contexts = ["Office", "College", "Sports Field", "Friends", "Family", "Travel", "Industry"];
+        openModal(`
+          <div class="row-between mb-2">
+            <h2 style="margin:0;">${existing ? "✏️ Edit Stuck Phrase" : "🧩 Add to My Stuck List"}</h2>
+            <button class="icon-btn" id="closeModalBtn">✕</button>
+          </div>
+          <form id="stuckForm">
+            <input type="hidden" name="editId" value="${esc(editId || "")}" />
+            <label class="section-title">Where did this happen?</label>
+            <select class="select mb-2" name="context">
+              ${contexts.map((c) => `<option value="${esc(c)}" ${existing && existing.context === c ? "selected" : ""}>${esc(c)}</option>`).join("")}
+            </select>
+
+            <label class="section-title">What did you want to say? (Malayalam / Situation) *</label>
+            <textarea class="textarea ml mb-2" name="promptMl" required placeholder="ഉദാ: മീറ്റിംഗിൽ അല്പം കൂടി സമയം വേണം എന്ന് എങ്ങനെ മര്യാദയായി പറയും?">${esc(existing ? existing.promptMl : "")}</textarea>
+
+            <label class="section-title">Natural English Answer (optional — add now or later)</label>
+            <input class="input mb-2" name="english" placeholder="e.g., Could we get a little more time on this?" value="${esc(existing ? existing.english : "")}" />
+
+            <label class="section-title">Note / Reminder (optional)</label>
+            <input class="input mb-2" name="note" placeholder="Who I was talking to, or tip…" value="${esc(existing ? existing.note : "")}" />
+
+            <button class="btn btn-primary btn-block" type="submit">${existing ? "Save Changes" : "Save to Stuck List"}</button>
+          </form>
+        `);
+      }
+
+      /* ---------------- SETTINGS, BACKUP & AUDIT MODAL ---------------- */
+      function runIntegrityAudit() {
+        const seenIds = new Set();
+        const seenWords = new Set();
+        const duplicates = [];
+        const missingFields = [];
+        const unsureWords = [];
+
+        const required = ["id", "order", "word", "pos", "level", "ipa", "pronunciationHint", "meaningEn", "meaningMl", "examples", "textbookVsNatural", "phrases", "dialogue"];
+        ALL_WORDS.forEach((w) => {
+          if (seenIds.has(w.id) || seenWords.has(w.word.toLowerCase())) {
+            duplicates.push(`${w.id} (${w.word})`);
+          }
+          seenIds.add(w.id);
+          seenWords.add(w.word.toLowerCase());
+
+          required.forEach((f) => {
+            if (w[f] === undefined || w[f] === null || w[f] === "") {
+              missingFields.push(`${w.word}: missing ${f}`);
+            }
+          });
+          if (!Array.isArray(w.examples) || w.examples.length !== 3) {
+            missingFields.push(`${w.word}: expected 3 examples`);
+          }
+          if (w.mlUnsure) unsureWords.push(w.word);
+        });
+
+        return { total: ALL_WORDS.length, batches: batches.length, duplicates, missingFields, unsureWords };
+      }
+
+      function openSettingsModal() {
+        refreshVoices();
+        const audit = runIntegrityAudit();
+        const backupJson = JSON.stringify(state, null, 2);
+
+        openModal(`
+          <div class="row-between mb-2">
+            <h2 style="margin:0;">⚙️ Settings & Backup</h2>
+            <button class="icon-btn" id="closeModalBtn">✕</button>
+          </div>
+
+          <div class="sub-block mb-2">
+            <div class="section-title">Learning Preferences</div>
+            <label style="display:block;font-size:0.86rem;margin-bottom:4px;">Daily New Words Goal</label>
+            <select class="select mb-2" id="settingDailyGoal">
+              ${[5, 10, 15, 20].map((n) => `<option value="${n}" ${state.settings.dailyNewGoal === n ? "selected" : ""}>${n} new words / day</option>`).join("")}
+            </select>
+
+            <label style="display:block;font-size:0.86rem;margin-bottom:4px;">Malayalam Text Size</label>
+            <select class="select mb-2" id="settingMlScale">
+              <option value="normal" ${state.settings.mlScale === "normal" ? "selected" : ""}>Normal</option>
+              <option value="large" ${state.settings.mlScale === "large" ? "selected" : ""}>Large (Recommended)</option>
+              <option value="xl" ${state.settings.mlScale === "xl" ? "selected" : ""}>Extra Large</option>
+            </select>
+
+            <label style="display:block;font-size:0.86rem;margin-bottom:4px;">English Audio Voice</label>
+            <div class="row">
+              <select class="select" id="settingVoice" style="flex:1;">
+                <option value="">Auto (Best available English voice)</option>
+                ${availableVoices.map((v) => `<option value="${esc(v.voiceURI)}" ${state.settings.voiceURI === v.voiceURI ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}
+              </select>
+              <button class="btn btn-sm" id="testVoiceBtn">🔊 Test</button>
+            </div>
+          </div>
+
+          <div class="sub-block mb-2">
+            <div class="section-title">Backup & Restore (localStorage)</div>
+            <p class="muted" style="font-size:0.83rem;margin:0 0 8px;">Your progress, streak, favourites, notes, and Stuck List stay on this device. Export regularly or move between phone & PC.</p>
+            <div class="row mb-2">
+              <button class="btn btn-primary" id="exportFileBtn">⬇️ Download JSON</button>
+              <button class="btn" id="copyBackupBtn">📋 Copy JSON</button>
+              <label class="btn" style="cursor:pointer;">
+                ⬆️ Import File
+                <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;" />
+              </label>
+            </div>
+            <textarea class="textarea" id="pasteBackupBox" placeholder="Or paste exported JSON backup here and click Restore…">${esc("")}</textarea>
+            <button class="btn btn-accent mt-1" id="restorePasteBtn">Restore from Pasted JSON</button>
+          </div>
+
+          <div class="sub-block mb-2">
+            <div class="section-title">Batch Integrity Check</div>
+            <div style="font-size:0.86rem;">
+              <div>✅ Batches loaded: <strong>${audit.batches}</strong> (${audit.total} words)</div>
+              <div>${audit.duplicates.length === 0 ? "✅" : "❌"} Duplicates: <strong>${audit.duplicates.length}</strong></div>
+              <div>${audit.missingFields.length === 0 ? "✅" : "❌"} Missing fields: <strong>${audit.missingFields.length}</strong></div>
+              <div>⚠️ Flagged Malayalam checks (? ML): <strong>${audit.unsureWords.length}</strong> (${esc(audit.unsureWords.join(", ") || "None")})</div>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="section-title">📱 Install on Smartphone (PWA)</div>
+            <div style="font-size:0.84rem;" class="muted">
+              When opened over HTTPS (GitHub Pages / Cloudflare Pages), tap <strong>Add to Home Screen</strong> or <strong>Install app</strong> in your phone browser — it works offline like a native app!
+            </div>
+            ${deferredInstallPrompt ? `<button class="btn btn-primary btn-block mt-2" id="installPwaBtn">📲 Install App to Home Screen</button>` : ""}
+          </div>
+        `);
+      }
+
+      /* =========================================================
+         8. EVENT DELEGATION
+      ========================================================= */
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest("button, [data-open-word]");
+        if (!t) return;
+
+        // Bottom Nav
+        if (t.classList.contains("nav-btn")) {
+          ui.tab = t.dataset.tab;
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
+        // Audio buttons
+        if (t.dataset.speak) {
+          speakText(t.dataset.speak, t.dataset.rate || "normal");
+          return;
+        }
+        if (t.dataset.playDialogue) {
+          speakDialogue(t.dataset.playDialogue, t.dataset.rate || "normal");
+          return;
+        }
+
+        // Top Bar actions
+        if (t.id === "themeToggleBtn") {
+          state.settings.darkMode = !state.settings.darkMode;
+          saveState();
+          applyThemeAndScale();
+          return;
+        }
+        if (t.id === "mlScaleBtn") {
+          const order = ["normal", "large", "xl"];
+          const next = order[(order.indexOf(state.settings.mlScale || "large") + 1) % order.length];
+          state.settings.mlScale = next;
+          saveState();
+          applyThemeAndScale();
+          showToast(`Malayalam size: ${next.toUpperCase()}`);
+          return;
+        }
+        if (t.id === "openSettingsBtn") {
+          openSettingsModal();
+          return;
+        }
+        if (t.id === "openQuizBtn" || t.id === "startQuizTodayBtn" || t.id === "startQuizAnyBtn" || t.id === "retryQuizBtn") {
+          startQuiz("all");
+          return;
+        }
+
+        // Close modal
+        if (t.id === "closeModalBtn" || t.id === "closeModalBtn2") {
+          closeModal();
+          return;
+        }
+
+        // Show more toggle inside word modal
+        if (t.id === "toggleShowMoreBtn") {
+          const sec = document.getElementById("wordMoreSection");
+          if (sec) {
+            const isHidden = sec.classList.toggle("hidden");
+            t.setAttribute("aria-expanded", String(!isHidden));
+            t.textContent = !isHidden
+              ? "▲ Show less"
+              : "▼ Show more (Natural vs Textbook, Phrases, Dialogue, IPA…)";
+          }
+          return;
+        }
+
+        // Today Tab shortcuts
+        if (t.id === "startSpeakTodayBtn") {
+          ui.tab = "speak";
+          ui.speakSource = "queue";
+          ui.speakIndex = 0;
+          ui.speakRevealed = false;
+          render();
+          return;
+        }
+        if (t.id === "learnExtraBtn") {
+          ui.extraTodayCount += 5;
+          render();
+          return;
+        }
+        if (t.id === "quickAddStuckBtn" || t.id === "openAddStuckModalBtn") {
+          openStuckFormModal();
+          return;
+        }
+
+        // Open Word Detail
+        if (t.dataset.openWord) {
+          openWordModal(t.dataset.openWord);
+          return;
+        }
+
+        // Favourite Toggle
+        if (t.dataset.toggleFav || t.dataset.toggleFavModal) {
+          const id = t.dataset.toggleFav || t.dataset.toggleFavModal;
+          const idx = state.favourites.indexOf(id);
+          if (idx >= 0) state.favourites.splice(idx, 1);
+          else state.favourites.push(id);
+          saveState();
+          render();
+          if (t.dataset.toggleFavModal) {
+            const sec = document.getElementById("wordMoreSection");
+            openWordModal(id, sec ? !sec.classList.contains("hidden") : false);
+          }
+          return;
+        }
+
+        // Words Filters
+        if (t.dataset.levelFilter) {
+          ui.levelFilter = t.dataset.levelFilter;
+          render();
+          return;
+        }
+        if (t.dataset.statusFilter) {
+          ui.statusFilter = t.dataset.statusFilter;
+          render();
+          return;
+        }
+
+        // Speak Mode Controls
+        if (t.dataset.speakSource) {
+          ui.speakSource = t.dataset.speakSource;
+          ui.speakIndex = 0;
+          ui.speakRevealed = false;
+          ui.speakSpeechResult = "";
+          render();
+          return;
+        }
+        if (t.id === "toggleSpeakModeTypeBtn") {
+          ui.speakPromptType = ui.speakPromptType === "meaning" ? "example" : "meaning";
+          ui.speakRevealed = false;
+          render();
+          return;
+        }
+        if (t.id === "revealSpeakBtn") {
+          ui.speakRevealed = true;
+          render();
+          return;
+        }
+        if (t.id === "nextSpeakCardBtn") {
+          ui.speakIndex += 1;
+          ui.speakRevealed = false;
+          ui.speakSpeechResult = "";
+          render();
+          return;
+        }
+        if (t.id === "micCheckBtn") {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) {
+            showToast("Mic recognition not supported in this browser.");
+            return;
+          }
+          const rec = new SR();
+          rec.lang = "en-US";
+          rec.interimResults = false;
+          showToast("Listening… speak English now!");
+          rec.onresult = (ev) => {
+            ui.speakSpeechResult = ev.results[0][0].transcript;
+            render();
+          };
+          rec.onerror = () => showToast("Couldn't catch audio — try speaking closer or tap Reveal.");
+          rec.start();
+          return;
+        }
+        if (t.dataset.speakRate !== undefined) {
+          rateWordSRS(t.dataset.wordId, Number(t.dataset.speakRate));
+          ui.speakIndex += 1;
+          ui.speakRevealed = false;
+          ui.speakSpeechResult = "";
+          render();
+          showToast("Saved! Next card →");
+          return;
+        }
+
+        // Modal SRS rating
+        if (t.dataset.modalRate !== undefined) {
+          rateWordSRS(t.dataset.wordId, Number(t.dataset.modalRate));
+          closeModal();
+          render();
+          showToast("Progress updated!");
+          return;
+        }
+
+        // Save Personal Note
+        if (t.dataset.saveNote) {
+          const id = t.dataset.saveNote;
+          const val = (document.getElementById("personalNoteInput").value || "").trim();
+          if (val) state.notes[id] = val;
+          else delete state.notes[id];
+          saveState();
+          showToast("Note saved!");
+          return;
+        }
+
+        // Edit Custom Malayalam
+        if (t.dataset.editCustomMl) {
+          const id = t.dataset.editCustomMl;
+          const w = WORD_BY_ID[id];
+          const cur = state.customMl[id] || w.meaningMl;
+          const next = prompt("Edit Malayalam meaning for '" + w.word + "' (clear to reset):", cur);
+          if (next !== null) {
+            if (next.trim()) state.customMl[id] = next.trim();
+            else delete state.customMl[id];
+            saveState();
+            openWordModal(id, true);
+            render();
+            showToast("Malayalam updated!");
+          }
+          return;
+        }
+
+        // Send Word / Situation to Stuck List
+        if (t.dataset.sendWordStuck) {
+          const w = WORD_BY_ID[t.dataset.sendWordStuck];
+          if (!w) return;
+          state.stuckList.unshift({
+            id: "stk-" + Date.now(),
+            context: "Vocabulary",
+            promptMl: state.customMl[w.id] || w.meaningMl,
+            english: w.word + (w.textbookVsNatural ? " — " + w.textbookVsNatural.natural : ""),
+            note: "From Oxford A1 (" + w.word + ")",
+            createdAt: todayISO(),
+            mastered: false
+          });
+          saveState();
+          updateTopBadges();
+          showToast(`Added "${w.word}" to My Stuck List`);
+          return;
+        }
+
+        if (t.dataset.saveSitStuck) {
+          state.stuckList.unshift({
+            id: "stk-" + Date.now(),
+            context: t.dataset.sitCtx || "Situation",
+            promptMl: t.dataset.saveSitStuck,
+            english: t.dataset.sitEn || "",
+            note: "Saved from Situations",
+            createdAt: todayISO(),
+            mastered: false
+          });
+          saveState();
+          updateTopBadges();
+          showToast("Saved to My Stuck List!");
+          return;
+        }
+
+        // Situations Filters
+        if (t.dataset.sitCat) {
+          ui.situationFilter = t.dataset.sitCat;
+          const first = SITUATIONS.find((s) => ui.situationFilter === "ALL" || s.category === ui.situationFilter);
+          if (first) ui.activeSituationId = first.id;
+          render();
+          return;
+        }
+        if (t.dataset.sitId) {
+          ui.activeSituationId = t.dataset.sitId;
+          render();
+          return;
+        }
+
+        // Stuck List actions
+        if (t.dataset.stuckFilter) {
+          ui.stuckFilter = t.dataset.stuckFilter;
+          render();
+          return;
+        }
+        if (t.dataset.toggleStuckMastered || t.dataset.markStuckMastered) {
+          const id = t.dataset.toggleStuckMastered || t.dataset.markStuckMastered;
+          const item = state.stuckList.find((x) => x.id === id);
+          if (item) {
+            item.mastered = !item.mastered;
+            saveState();
+            render();
+            showToast(item.mastered ? "Nice! Marked mastered." : "Moved back to practice.");
+          }
+          return;
+        }
+        if (t.dataset.deleteStuck) {
+          state.stuckList = state.stuckList.filter((x) => x.id !== t.dataset.deleteStuck);
+          saveState();
+          render();
+          return;
+        }
+        if (t.dataset.editStuck) {
+          openStuckFormModal(t.dataset.editStuck);
+          return;
+        }
+
+        // Quiz options
+        if (t.dataset.quizOpt !== undefined && quizSession && !quizSession.answered) {
+          const q = quizSession.questions[quizSession.index];
+          const chosenIdx = Number(t.dataset.quizOpt);
+          const chosen = q.options[chosenIdx];
+          quizSession.answered = true;
+
+          document.querySelectorAll("[data-quiz-opt]").forEach((btn) => {
+            const idx = Number(btn.dataset.quizOpt);
+            if (q.options[idx].correct) btn.classList.add("correct");
+            else if (idx === chosenIdx) btn.classList.add("wrong");
+          });
+
+          if (chosen.correct) {
+            quizSession.score += 1;
+          } else {
+            quizSession.missed.push(q.word);
+          }
+          document.getElementById("quizNextArea").classList.remove("hidden");
+          return;
+        }
+        if (t.id === "quizNextBtn" && quizSession) {
+          quizSession.index += 1;
+          quizSession.answered = false;
+          renderQuizModal();
+          return;
+        }
+
+        // Settings Export / Restore / Test Voice
+        if (t.id === "testVoiceBtn") {
+          speakText("Hey! You are doing great. Keep practicing every day!", "normal");
+          return;
+        }
+        if (t.id === "exportFileBtn") {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `speaknatural-backup-${todayISO()}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Backup downloaded!");
+          return;
+        }
+        if (t.id === "copyBackupBtn") {
+          const txt = JSON.stringify(state);
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(txt).then(() => showToast("Backup JSON copied!"));
+          } else {
+            document.getElementById("pasteBackupBox").value = txt;
+            showToast("JSON placed in box — copy it from there.");
+          }
+          return;
+        }
+        if (t.id === "restorePasteBtn") {
+          const raw = document.getElementById("pasteBackupBox").value.trim();
+          restoreFromJsonString(raw);
+          return;
+        }
+        if (t.id === "installPwaBtn" && deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          deferredInstallPrompt.userChoice.then(() => {
+            deferredInstallPrompt = null;
+            closeModal();
+          });
+          return;
+        }
+      });
+
+      // Modal backdrop click to close
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") closeModal();
+      });
+
+      // Search input & Settings selects
+      document.addEventListener("input", (e) => {
+        if (e.target.id === "wordSearchInput") {
+          ui.search = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const el = document.getElementById("wordSearchInput");
+          if (el) {
+            el.focus();
+            el.setSelectionRange(pos, pos);
+          }
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        if (e.target.id === "settingDailyGoal") {
+          state.settings.dailyNewGoal = Number(e.target.value) || 10;
+          saveState();
+          render();
+          showToast("Daily goal updated!");
+        } else if (e.target.id === "settingMlScale") {
+          state.settings.mlScale = e.target.value;
+          saveState();
+          applyThemeAndScale();
+        } else if (e.target.id === "settingVoice") {
+          state.settings.voiceURI = e.target.value;
+          saveState();
+        } else if (e.target.id === "importFileInput") {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => restoreFromJsonString(reader.result);
+          reader.readAsText(file);
+        }
+      });
+
+      // Stuck List Form submit
+      document.addEventListener("submit", (e) => {
+        if (e.target.id !== "stuckForm") return;
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const editId = fd.get("editId");
+        const entry = {
+          context: fd.get("context"),
+          promptMl: String(fd.get("promptMl") || "").trim(),
+          english: String(fd.get("english") || "").trim(),
+          note: String(fd.get("note") || "").trim()
+        };
+        if (!entry.promptMl) return;
+
+        if (editId) {
+          const existing = state.stuckList.find((x) => x.id === editId);
+          if (existing) Object.assign(existing, entry);
+        } else {
+          state.stuckList.unshift({
+            id: "stk-" + Date.now(),
+            ...entry,
+            createdAt: todayISO(),
+            mastered: false
+          });
+        }
+        saveState();
+        closeModal();
+        ui.tab = "stuck";
+        render();
+        showToast("Saved to Stuck List!");
+      });
+
+      function restoreFromJsonString(raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || !parsed.settings || !parsed.srs) {
+            showToast("Invalid backup file format.");
+            return;
+          }
+          state = { ...defaultState(), ...parsed };
+          saveState();
+          closeModal();
+          render();
+          showToast("Backup restored successfully!");
+        } catch (err) {
+          showToast("Could not parse JSON backup.");
+        }
+      }
+
+      // PWA Install Prompt & Offline Service Worker (HTTPS/localhost only)
+      let deferredInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      // Initial render
+      render();
+    })();
+  </script>
+</body>
+</html>

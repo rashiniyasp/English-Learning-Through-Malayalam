@@ -1,0 +1,7 @@
+# Keep copyrighted third-party Oxford PDFs out of the public repository
+*.pdf
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
