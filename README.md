@@ -2,9 +2,9 @@
 
 Hi reader! 👋
 
-I built this project for myself to improve my English vocabulary and practice **natural, everyday spoken English** — the way people actually talk in college, on the sports field, at work/industry, while travelling, with friends, and at home — starting from **everyday spoken Malayalam**.
+I built this project for myself to improve my English vocabulary and practice **natural, everyday spoken English**.
 
-Since this repository is public, anyone who speaks Malayalam and wants to speak more confident, natural English is welcome to use it!
+Since this repository is public, any mallu wants to speak more confident, natural English is welcome to use it!
 
 ---
 
