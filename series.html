@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Series Captions" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Series & Movie Captions — SpeakNatural</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0d9488;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.12);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.12);
+      --ml-size: 1.06rem;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #263244;
+      --primary: #2dd4bf;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.16);
+      --danger: #fb7185;
+      --danger-soft: rgba(251, 113, 133, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.16);
+    }
+
+    html[data-ml-scale="normal"] { --ml-size: 0.96rem; }
+    html[data-ml-scale="large"]  { --ml-size: 1.12rem; }
+    html[data-ml-scale="xl"]     { --ml-size: 1.28rem; }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Malayalam", "Manjari", "Kartika", sans-serif;
+      line-height: 1.48;
+      padding-bottom: calc(80px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      padding-top: calc(9px + env(safe-area-inset-top));
+    }
+
+    .top-row {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .title-wrap { min-width: 0; flex: 1; }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .title-wrap small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0;
+    }
+    .icon-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .controls {
+      max-width: 860px;
+      margin: 8px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+    .select, .input, .textarea {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .select:focus, .input:focus, .textarea:focus { border-color: var(--primary); }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--primary); color: #fff; border-color: transparent; }
+    html.dark .chip.active { color: #042f2e; }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 10px 10px;
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 2px 4px 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cue-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .cue-card.selected {
+      border-color: var(--purple);
+      background: var(--purple-soft);
+    }
+
+    .cue-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .cue-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .cue-actions { display: flex; gap: 4px; align-items: center; }
+
+    .mini-btn {
+      min-height: 28px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn.fav {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .mini-btn.picked {
+      background: var(--purple);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .en-line {
+      font-size: 1.01rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .w-tok {
+      cursor: pointer;
+      border-radius: 4px;
+      padding: 0 1px;
+    }
+    .w-tok:hover {
+      background: var(--primary-soft);
+    }
+
+    .ml-line {
+      font-family: "Noto Sans Malayalam", "Manjari", "Kartika", "Nirmala UI", sans-serif;
+      font-size: var(--ml-size);
+      line-height: 1.62;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    .hide-ml .ml-line, .hide-en .en-line {
+      filter: blur(6px);
+      user-select: none;
+      cursor: pointer;
+    }
+    .hide-ml.peek .ml-line, .hide-en.peek .en-line {
+      filter: none;
+      user-select: auto;
+    }
+
+    /* Convo floating bar */
+    .convo-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      max-width: 836px;
+      margin: 0 auto;
+      z-index: 45;
+      background: var(--bg-elevated);
+      border: 2px solid var(--purple);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .convo-bar.open { display: flex; }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; border-color: transparent; }
+    html.dark .btn-primary { color: #042f2e; }
+    .btn-purple { background: var(--purple); color: #fff; border-color: transparent; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+
+    /* Modal / Word lookup sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.6);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 18px; }
+    }
+    .modal {
+      background: var(--bg-elevated);
+      width: 100%;
+      max-width: 620px;
+      max-height: 88vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px;
+      padding-bottom: calc(22px + env(safe-area-inset-bottom));
+      border: 1px solid var(--border);
+    }
+    @media (min-width: 640px) { .modal { border-radius: 20px; } }
+
+    .word-popup {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      max-width: 520px;
+      margin: 0 auto;
+      z-index: 55;
+      background: var(--bg-elevated);
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.25);
+      display: none;
+    }
+    .word-popup.open { display: block; }
+
+    .saved-convo-line {
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--bg-subtle);
+      margin-bottom: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 80;
+      display: none;
+      max-width: 90vw;
+    }
+    html.dark .toast { background: #f1f5f9; color: #0f172a; }
+    .toast.show { display: block; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-row">
+      <a class="back-link" href="./index.html">← App</a>
+      <div class="title-wrap">
+        <h1>Series & Captions</h1>
+        <small id="subSummary">FRIENDS Season 5 • 23 Episodes</small>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="shadowModeBtn" title="Hide Malayalam / English to practice">👁️</button>
+        <button class="icon-btn" id="mlScaleBtn" title="Malayalam Text Size">അ+</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Dark / Light Mode">🌙</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="chips" id="modeTabs"></div>
+      <div class="row" id="episodeSelectors">
+        <select class="select" id="seriesSelect" style="min-width:118px;"></select>
+        <select class="select" id="epSelect" style="flex:1;min-width:165px;"></select>
+      </div>
+      <div class="row">
+        <input type="search" class="input" id="searchInput" style="flex:1;" placeholder="Search English or മലയാളം…" />
+        <button class="btn" id="convoSelectToggleBtn" title="Select multiple lines to save a conversation">💬 Save Convo</button>
+      </div>
+      <div class="chips hidden" id="savedFilterChips"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="meta-bar">
+      <span id="metaInfo">Loading…</span>
+      <span id="shadowLabel">Mode: Show Both</span>
+    </div>
+    <div id="listRoot"></div>
+    <div class="row" id="moreWrap" style="justify-content:center;margin-top:12px;"></div>
+  </main>
+
+  <!-- Convo selection bar -->
+  <div class="convo-bar" id="convoBar">
+    <div>
+      <strong id="convoCountText">0 lines selected</strong>
+      <div style="font-size:0.76rem;color:var(--text-muted);">Tap lines in sequence to save a conversation</div>
+    </div>
+    <div class="row">
+      <button class="btn" id="cancelConvoBtn">Cancel</button>
+      <button class="btn btn-purple" id="saveSelectedConvoBtn">Save Convo</button>
+    </div>
+  </div>
+
+  <!-- Tap-any-word Dictionary popup -->
+  <div class="word-popup" id="wordPopup"></div>
+
+  <!-- Save Convo / Import Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data/oxford-3000-dict.js"></script>
+  <script src="data/friends-s05.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "speaknatural_ml_state_v1";
+      const PAGE_SIZE = 120;
+
+      // Build quick Oxford lookup map
+      const DICT_MAP = new Map();
+      (window.OXFORD_3000_DICT || []).forEach((item) => {
+        const clean = item.w.replace(/\s*\([^)]*\)/g, "").trim().toLowerCase();
+        if (!DICT_MAP.has(clean)) DICT_MAP.set(clean, item);
+      });
+
+      const SERIES_LIST = window.SERIES_DATA || [];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return {
+            ...parsed,
+            settings: {
+              darkMode: window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches,
+              mlScale: "large",
+              normalRate: 0.95,
+              slowRate: 0.62,
+              ...(parsed.settings || {})
+            },
+            dictClasses: parsed.dictClasses || {},
+            stuckList: Array.isArray(parsed.stuckList) ? parsed.stuckList : [],
+            savedSentences: Array.isArray(parsed.savedSentences) ? parsed.savedSentences : []
+          };
+        } catch (e) {
+          return {
+            settings: { darkMode: true, mlScale: "large", normalRate: 0.95, slowRate: 0.62 },
+            dictClasses: {},
+            stuckList: [],
+            savedSentences: []
+          };
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast("Storage full! Export backup from main App Settings.");
+        }
+      }
+
+      const ui = {
+        view: "episode", // episode | searchAll | saved
+        seriesId: SERIES_LIST[0] ? SERIES_LIST[0].id : "",
+        epNum: SERIES_LIST[0] && SERIES_LIST[0].episodes[0] ? SERIES_LIST[0].episodes[0].ep : 1,
+        search: "",
+        savedFilter: "all", // all | sentence | convo
+        shadowMode: "both", // both | hide-ml | hide-en
+        limit: PAGE_SIZE,
+        selectingConvo: false,
+        selectedKeys: [] // ["friends-s05:1:5", ...]
+      };
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      function speak(text, mode = "normal") {
+        if (!text) return;
+        if (!("speechSynthesis" in window)) { showToast("Audio unavailable on this browser."); return; }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = mode === "slow" ? (state.settings.slowRate || 0.62) : (state.settings.normalRate || 0.95);
+        window.speechSynthesis.speak(u);
+      }
+
+      function speakLines(lines, mode = "normal") {
+        if (!lines || !lines.length) return;
+        if (!("speechSynthesis" in window)) { showToast("Audio unavailable on this browser."); return; }
+        window.speechSynthesis.cancel();
+        lines.forEach((en) => {
+          const u = new SpeechSynthesisUtterance(en);
+          u.lang = "en-US";
+          u.rate = mode === "slow" ? (state.settings.slowRate || 0.62) : (state.settings.normalRate || 0.95);
+          window.speechSynthesis.speak(u);
+        });
+      }
+
+      function getCurrentSeries() {
+        return SERIES_LIST.find((s) => s.id === ui.seriesId) || SERIES_LIST[0];
+      }
+
+      function getCurrentEpisode() {
+        const s = getCurrentSeries();
+        if (!s) return null;
+        return s.episodes.find((e) => e.ep === ui.epNum) || s.episodes[0];
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle("dark", !!state.settings.darkMode);
+        document.documentElement.setAttribute("data-ml-scale", state.settings.mlScale || "large");
+        document.getElementById("themeToggleBtn").textContent = state.settings.darkMode ? "☀️" : "🌙";
+        const shadowBtn = document.getElementById("shadowModeBtn");
+        shadowBtn.classList.toggle("active", ui.shadowMode !== "both");
+        const labels = {
+          both: "Mode: Show Both",
+          "hide-ml": "Mode: Malayalam Hidden (Tap line to peek)",
+          "hide-en": "Mode: English Hidden (Speak aloud, tap to peek)"
+        };
+        document.getElementById("shadowLabel").textContent = labels[ui.shadowMode];
+      }
+
+      function tokeniseEnglish(text) {
+        return text.split(/(\s+)/).map((part) => {
+          if (/^\s+$/.test(part) || !part) return part;
+          const clean = part.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, "").toLowerCase();
+          if (!clean) return esc(part);
+          return `<span class="w-tok" data-lookup="${esc(clean)}">${esc(part)}</span>`;
+        }).join("");
+      }
+
+      function isSentenceSaved(key) {
+        return state.savedSentences.some((x) => x.type === "sentence" && x.refKey === key);
+      }
+
+      function renderControls() {
+        const savedCount = state.savedSentences.length;
+        const tabs = [
+          { id: "episode", label: "📺 By Episode" },
+          { id: "searchAll", label: "🔍 Search Full Season" },
+          { id: "saved", label: `⭐ Saved (${savedCount})` }
+        ];
+        document.getElementById("modeTabs").innerHTML = tabs
+          .map((t) => `<button type="button" class="chip ${ui.view === t.id ? "active" : ""}" data-view="${t.id}">${t.label}</button>`)
+          .join("");
+
+        const epSelectors = document.getElementById("episodeSelectors");
+        const convoBtn = document.getElementById("convoSelectToggleBtn");
+        const savedChips = document.getElementById("savedFilterChips");
+
+        if (ui.view === "episode") {
+          epSelectors.classList.remove("hidden");
+          convoBtn.classList.remove("hidden");
+          savedChips.classList.add("hidden");
+        } else if (ui.view === "searchAll") {
+          epSelectors.classList.add("hidden");
+          convoBtn.classList.add("hidden");
+          savedChips.classList.add("hidden");
+        } else {
+          epSelectors.classList.add("hidden");
+          convoBtn.classList.add("hidden");
+          savedChips.classList.remove("hidden");
+          const sCount = state.savedSentences.filter((x) => x.type === "sentence").length;
+          const cCount = state.savedSentences.filter((x) => x.type === "convo").length;
+          savedChips.innerHTML = [
+            { id: "all", label: `All (${savedCount})` },
+            { id: "sentence", label: `Sentences (${sCount})` },
+            { id: "convo", label: `Convos (${cCount})` }
+          ].map((f) => `<button type="button" class="chip ${ui.savedFilter === f.id ? "active" : ""}" data-saved-filter="${f.id}">${f.label}</button>`).join("");
+        }
+
+        const seriesSel = document.getElementById("seriesSelect");
+        seriesSel.innerHTML = SERIES_LIST.map((s) => `<option value="${esc(s.id)}" ${s.id === ui.seriesId ? "selected" : ""}>${esc(s.label)}</option>`).join("");
+
+        const curS = getCurrentSeries();
+        const epSel = document.getElementById("epSelect");
+        if (curS) {
+          epSel.innerHTML = curS.episodes
+            .map((e) => `<option value="${e.ep}" ${e.ep === ui.epNum ? "selected" : ""}>Ep ${String(e.ep).padStart(2, "0")} — ${esc(e.title)} (${e.cues.length})</option>`)
+            .join("");
+        }
+
+        convoBtn.textContent = ui.selectingConvo ? "✓ Selecting..." : "💬 Save Convo";
+        convoBtn.classList.toggle("btn-purple", ui.selectingConvo);
+        document.getElementById("convoBar").classList.toggle("open", ui.selectingConvo && ui.view === "episode");
+        document.getElementById("convoCountText").textContent = `${ui.selectedKeys.length} line${ui.selectedKeys.length === 1 ? "" : "s"} selected`;
+      }
+
+      function render() {
+        applyTheme();
+        renderControls();
+        const root = document.getElementById("listRoot");
+        const more = document.getElementById("moreWrap");
+        const meta = document.getElementById("metaInfo");
+        const q = ui.search.trim().toLowerCase();
+
+        if (ui.view === "saved") {
+          const items = state.savedSentences.filter((item) => {
+            if (ui.savedFilter !== "all" && item.type !== ui.savedFilter) return false;
+            if (!q) return true;
+            if (item.type === "sentence") {
+              return (item.en + " " + item.ml + " " + (item.note || "")).toLowerCase().includes(q);
+            }
+            const blob = (item.title || "") + " " + (item.note || "") + " " + (item.lines || []).map((l) => l.en + " " + l.ml).join(" ");
+            return blob.toLowerCase().includes(q);
+          });
+
+          meta.textContent = `${items.length} saved item${items.length === 1 ? "" : "s"}`;
+          more.innerHTML = "";
+          if (!items.length) {
+            root.innerHTML = `<div class="cue-card" style="text-align:center;color:var(--text-muted);">No saved sentences or conversations yet. Tap ⭐ on any line or 💬 Save Convo to save a dialogue!</div>`;
+            return;
+          }
+
+          root.innerHTML = items.map((item) => {
+            const shadowCls = ui.shadowMode === "both" ? "" : ui.shadowMode;
+            if (item.type === "sentence") {
+              return `
+                <div class="cue-card ${shadowCls}" data-peek-card="1">
+                  <div class="cue-head">
+                    <span class="cue-num">${esc(item.refLabel || "Saved Sentence")}</span>
+                    <div class="cue-actions">
+                      <button type="button" class="mini-btn" data-speak="${esc(item.en)}" data-rate="normal">🔊</button>
+                      <button type="button" class="mini-btn" data-speak="${esc(item.en)}" data-rate="slow">🐢</button>
+                      <button type="button" class="mini-btn" data-edit-saved-note="${esc(item.id)}">📝</button>
+                      <button type="button" class="mini-btn" data-delete-saved="${esc(item.id)}">🗑️</button>
+                    </div>
+                  </div>
+                  <div class="en-line">${tokeniseEnglish(item.en)}</div>
+                  <div class="ml-line">${esc(item.ml)}</div>
+                  ${item.note ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">📝 ${esc(item.note)}</div>` : ""}
+                </div>
+              `;
+            } else {
+              const allEn = JSON.stringify((item.lines || []).map((l) => l.en));
+              return `
+                <div class="cue-card ${shadowCls}" data-peek-card="1">
+                  <div class="cue-head">
+                    <span class="cue-num">💬 ${esc(item.title || "Saved Convo")} • ${esc(item.refLabel || "")}</span>
+                    <div class="cue-actions">
+                      <button type="button" class="mini-btn" data-speak-convo='${esc(allEn)}' data-rate="normal">🔊 Play All</button>
+                      <button type="button" class="mini-btn" data-speak-convo='${esc(allEn)}' data-rate="slow">🐢</button>
+                      <button type="button" class="mini-btn" data-edit-saved-note="${esc(item.id)}">📝</button>
+                      <button type="button" class="mini-btn" data-delete-saved="${esc(item.id)}">🗑️</button>
+                    </div>
+                  </div>
+                  ${(item.lines || []).map((l) => `
+                    <div class="saved-convo-line">
+                      <div class="row-between">
+                        <div class="en-line" style="margin-bottom:2px;font-size:0.95rem;">${tokeniseEnglish(l.en)}</div>
+                        <button type="button" class="mini-btn" data-speak="${esc(l.en)}" data-rate="normal">🔊</button>
+                      </div>
+                      <div class="ml-line">${esc(l.ml)}</div>
+                    </div>
+                  `).join("")}
+                  ${item.note ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">📝 ${esc(item.note)}</div>` : ""}
+                </div>
+              `;
+            }
+          }).join("");
+          return;
+        }
+
+        const series = getCurrentSeries();
+        if (!series) {
+          root.innerHTML = `<div class="cue-card">No series loaded.</div>`;
+          return;
+        }
+
+        let rows = [];
+        if (ui.view === "searchAll") {
+          for (const ep of series.episodes) {
+            ep.cues.forEach((c, idx) => {
+              const en = c[0], ml = c[1];
+              if (!q || en.toLowerCase().includes(q) || ml.toLowerCase().includes(q)) {
+                rows.push({ ep: ep.ep, title: ep.title, idx, en, ml });
+              }
+            });
+          }
+          meta.textContent = q
+            ? `${rows.length} matches across ${series.episodes.length} episodes`
+            : `Showing first ${Math.min(ui.limit, rows.length)} of ${rows.length} lines across Season 5`;
+        } else {
+          const ep = getCurrentEpisode();
+          if (ep) {
+            ep.cues.forEach((c, idx) => {
+              const en = c[0], ml = c[1];
+              if (!q || en.toLowerCase().includes(q) || ml.toLowerCase().includes(q)) {
+                rows.push({ ep: ep.ep, title: ep.title, idx, en, ml });
+              }
+            });
+            meta.textContent = `Ep ${String(ep.ep).padStart(2, "0")} • ${rows.length} line${rows.length === 1 ? "" : "s"}`;
+          }
+        }
+
+        const slice = rows.slice(0, ui.limit);
+        if (!slice.length) {
+          root.innerHTML = `<div class="cue-card" style="text-align:center;color:var(--text-muted);">No matching captions found.</div>`;
+          more.innerHTML = "";
+          return;
+        }
+
+        const shadowCls = ui.shadowMode === "both" ? "" : ui.shadowMode;
+        root.innerHTML = slice.map((r) => {
+          const key = `${series.id}:${r.ep}:${r.idx}`;
+          const saved = isSentenceSaved(key);
+          const picked = ui.selectedKeys.includes(key);
+          return `
+            <div class="cue-card ${shadowCls} ${picked ? "selected" : ""}" data-peek-card="1" data-cue-key="${esc(key)}">
+              <div class="cue-head">
+                <span class="cue-num">S05E${String(r.ep).padStart(2, "0")} · #${r.idx + 1}</span>
+                <div class="cue-actions">
+                  <button type="button" class="mini-btn" data-speak="${esc(r.en)}" data-rate="normal">🔊</button>
+                  <button type="button" class="mini-btn" data-speak="${esc(r.en)}" data-rate="slow">🐢</button>
+                  <button type="button" class="mini-btn ${saved ? "fav" : ""}" data-toggle-save-line="${esc(key)}" title="Save this sentence">${saved ? "⭐" : "☆"}</button>
+                  ${ui.selectingConvo
+                    ? `<button type="button" class="mini-btn ${picked ? "picked" : ""}" data-pick-cue="${esc(key)}">${picked ? "✓ Picked" : "+ Pick"}</button>`
+                    : `<button type="button" class="mini-btn" data-quick-convo="${esc(key)}" title="Save conversation starting here">💬</button>`
+                  }
+                </div>
+              </div>
+              <div class="en-line">${tokeniseEnglish(r.en)}</div>
+              <div class="ml-line">${esc(r.ml)}</div>
+            </div>
+          `;
+        }).join("");
+
+        const rem = rows.length - slice.length;
+        if (rem > 0) {
+          more.innerHTML = `
+            <button type="button" class="btn btn-primary" id="showMoreBtn">Show next ${Math.min(PAGE_SIZE, rem)}</button>
+            <button type="button" class="btn" id="showAllBtn">Show all (${rows.length})</button>
+          `;
+        } else {
+          more.innerHTML = "";
+        }
+      }
+
+      function lookupWord(word) {
+        const clean = word.toLowerCase();
+        const found = DICT_MAP.get(clean) || DICT_MAP.get(clean.replace(/(s|es|ed|ing|d)$/,""));
+        const popup = document.getElementById("wordPopup");
+        if (!found) {
+          popup.innerHTML = `
+            <div class="row-between">
+              <strong>${esc(word)}</strong>
+              <button type="button" class="mini-btn" id="closePopupBtn">✕</button>
+            </div>
+            <div style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">Not in Oxford 3000 direct list.</div>
+            <div class="row" style="margin-top:6px;">
+              <button type="button" class="mini-btn" data-speak="${esc(word)}" data-rate="normal">🔊 Hear</button>
+              <button type="button" class="mini-btn" data-add-stuck-word="${esc(word)}">+ Add to Stuck List</button>
+            </div>
+          `;
+        } else {
+          const k = found.w.toLowerCase();
+          const cur = state.dictClasses[k] || "";
+          popup.innerHTML = `
+            <div class="row-between">
+              <div><strong>${esc(found.w)}</strong> <span style="font-size:0.74rem;color:var(--text-muted);">(${esc(found.l)})</span></div>
+              <button type="button" class="mini-btn" id="closePopupBtn">✕</button>
+            </div>
+            <div class="ml-line" style="margin:4px 0;">${esc(found.m)}</div>
+            <div class="row">
+              <button type="button" class="mini-btn" data-speak="${esc(found.w)}" data-rate="normal">🔊</button>
+              <button type="button" class="mini-btn" data-speak="${esc(found.w)}" data-rate="slow">🐢</button>
+              <button type="button" class="mini-btn ${cur === "easy" ? "picked" : ""}" data-dict-mark="easy" data-dict-key="${esc(k)}">Easy</button>
+              <button type="button" class="mini-btn ${cur === "medium" ? "picked" : ""}" data-dict-mark="medium" data-dict-key="${esc(k)}">Med</button>
+              <button type="button" class="mini-btn ${cur === "hard" ? "picked" : ""}" data-dict-mark="hard" data-dict-key="${esc(k)}">Hard</button>
+            </div>
+          `;
+        }
+        popup.classList.add("open");
+      }
+
+      function getCueByKey(key) {
+        const [sid, epStr, idxStr] = key.split(":");
+        const s = SERIES_LIST.find((x) => x.id === sid);
+        if (!s) return null;
+        const ep = s.episodes.find((e) => e.ep === Number(epStr));
+        if (!ep) return null;
+        const idx = Number(idxStr);
+        const c = ep.cues[idx];
+        if (!c) return null;
+        return { series: s, ep, idx, en: c[0], ml: c[1] };
+      }
+
+      function openSaveConvoModal(keys) {
+        const items = keys.map(getCueByKey).filter(Boolean).sort((a, b) => (a.ep.ep - b.ep.ep) || (a.idx - b.idx));
+        if (!items.length) return;
+        const first = items[0];
+        const refLabel = `${first.series.label} S05E${String(first.ep.ep).padStart(2, "0")}`;
+
+        document.getElementById("modalContent").innerHTML = `
+          <div class="row-between" style="margin-bottom:10px;">
+            <h2 style="margin:0;font-size:1.1rem;">💬 Save Conversation (${items.length} lines)</h2>
+            <button type="button" class="icon-btn" id="closeModalBtn">✕</button>
+          </div>
+          <form id="saveConvoForm">
+            <label style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">CONVO TITLE / SITUATION</label>
+            <input class="input" name="title" style="width:100%;margin:4px 0 10px;" value="${esc(first.ep.title)}" placeholder="e.g. Ordering coffee / Funny comeback" />
+
+            <label style="font-size:0.8rem;font-weight:700;color:var(--text-muted);">NOTE (OPTIONAL)</label>
+            <input class="input" name="note" style="width:100%;margin:4px 0 10px;" placeholder="Why you liked this conversation…" />
+
+            <div style="max-height:220px;overflow-y:auto;margin-bottom:12px;">
+              ${items.map((it) => `
+                <div class="saved-convo-line">
+                  <div style="font-weight:600;font-size:0.92rem;">${esc(it.en)}</div>
+                  <div class="ml-line" style="font-size:0.95rem;">${esc(it.ml)}</div>
+                </div>
+              `).join("")}
+            </div>
+            <button type="submit" class="btn btn-purple" style="width:100%;">Save Conversation to Read Later</button>
+          </form>
+        `;
+        document.getElementById("modalBackdrop").dataset.pendingKeys = JSON.stringify(items.map((i) => `${i.series.id}:${i.ep.ep}:${i.idx}`));
+        document.getElementById("modalBackdrop").dataset.refLabel = refLabel;
+        document.getElementById("modalBackdrop").classList.add("open");
+      }
+
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest("button, [data-lookup], [data-peek-card]");
+        if (!t) return;
+
+        if (t.dataset.lookup) {
+          e.stopPropagation();
+          lookupWord(t.dataset.lookup);
+          return;
+        }
+        if (t.id === "closePopupBtn") {
+          document.getElementById("wordPopup").classList.remove("open");
+          return;
+        }
+        if (t.dataset.dictMark) {
+          const k = t.dataset.dictKey;
+          const m = t.dataset.dictMark;
+          if (state.dictClasses[k] === m) delete state.dictClasses[k];
+          else state.dictClasses[k] = m;
+          saveState();
+          lookupWord(k);
+          showToast("Dictionary tag saved!");
+          return;
+        }
+        if (t.dataset.addStuckWord) {
+          const w = t.dataset.addStuckWord;
+          state.stuckList.unshift({
+            id: "stk-" + Date.now(),
+            context: "Series / FRIENDS",
+            promptMl: w + " (From FRIENDS S05)",
+            english: w,
+            note: "Tapped from FRIENDS Season 5",
+            createdAt: new Date().toISOString().slice(0, 10),
+            mastered: false
+          });
+          saveState();
+          showToast(`Added "${w}" to Stuck List`);
+          return;
+        }
+
+        if (t.id === "themeToggleBtn") {
+          state.settings.darkMode = !state.settings.darkMode;
+          saveState();
+          applyTheme();
+          return;
+        }
+        if (t.id === "mlScaleBtn") {
+          const order = ["normal", "large", "xl"];
+          state.settings.mlScale = order[(order.indexOf(state.settings.mlScale || "large") + 1) % order.length];
+          saveState();
+          applyTheme();
+          return;
+        }
+        if (t.id === "shadowModeBtn") {
+          const modes = ["both", "hide-ml", "hide-en"];
+          ui.shadowMode = modes[(modes.indexOf(ui.shadowMode) + 1) % modes.length];
+          render();
+          return;
+        }
+
+        if (t.dataset.view) {
+          ui.view = t.dataset.view;
+          ui.limit = PAGE_SIZE;
+          render();
+          return;
+        }
+        if (t.dataset.savedFilter) {
+          ui.savedFilter = t.dataset.savedFilter;
+          render();
+          return;
+        }
+
+        if (t.dataset.speak) {
+          speak(t.dataset.speak, t.dataset.rate || "normal");
+          return;
+        }
+        if (t.dataset.speakConvo) {
+          try {
+            speakLines(JSON.parse(t.dataset.speakConvo), t.dataset.rate || "normal");
+          } catch (err) {}
+          return;
+        }
+
+        if (t.dataset.toggleSaveLine) {
+          const key = t.dataset.toggleSaveLine;
+          const idx = state.savedSentences.findIndex((x) => x.type === "sentence" && x.refKey === key);
+          if (idx >= 0) {
+            state.savedSentences.splice(idx, 1);
+            showToast("Removed from Saved");
+          } else {
+            const info = getCueByKey(key);
+            if (!info) return;
+            state.savedSentences.unshift({
+              id: "sav-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+              type: "sentence",
+              refKey: key,
+              refLabel: `FRIENDS S05E${String(info.ep.ep).padStart(2, "0")} · #${info.idx + 1}`,
+              en: info.en,
+              ml: info.ml,
+              note: "",
+              savedAt: new Date().toISOString().slice(0, 10)
+            });
+            showToast("Saved sentence!");
+          }
+          saveState();
+          render();
+          return;
+        }
+
+        if (t.id === "convoSelectToggleBtn") {
+          ui.selectingConvo = !ui.selectingConvo;
+          if (!ui.selectingConvo) ui.selectedKeys = [];
+          render();
+          return;
+        }
+        if (t.id === "cancelConvoBtn") {
+          ui.selectingConvo = false;
+          ui.selectedKeys = [];
+          render();
+          return;
+        }
+        if (t.dataset.pickCue) {
+          const k = t.dataset.pickCue;
+          const i = ui.selectedKeys.indexOf(k);
+          if (i >= 0) ui.selectedKeys.splice(i, 1);
+          else ui.selectedKeys.push(k);
+          render();
+          return;
+        }
+        if (t.dataset.quickConvo) {
+          const k = t.dataset.quickConvo;
+          const info = getCueByKey(k);
+          if (!info) return;
+          const keys = [];
+          for (let j = info.idx; j < Math.min(info.ep.cues.length, info.idx + 4); j++) {
+            keys.push(`${info.series.id}:${info.ep.ep}:${j}`);
+          }
+          ui.selectingConvo = true;
+          ui.selectedKeys = keys;
+          render();
+          openSaveConvoModal(keys);
+          return;
+        }
+        if (t.id === "saveSelectedConvoBtn") {
+          if (!ui.selectedKeys.length) {
+            showToast("Tap at least 1 line first.");
+            return;
+          }
+          openSaveConvoModal(ui.selectedKeys);
+          return;
+        }
+
+        if (t.id === "closeModalBtn") {
+          document.getElementById("modalBackdrop").classList.remove("open");
+          return;
+        }
+
+        if (t.dataset.deleteSaved) {
+          state.savedSentences = state.savedSentences.filter((x) => x.id !== t.dataset.deleteSaved);
+          saveState();
+          render();
+          showToast("Deleted.");
+          return;
+        }
+        if (t.dataset.editSavedNote) {
+          const item = state.savedSentences.find((x) => x.id === t.dataset.editSavedNote);
+          if (!item) return;
+          const next = prompt("Add or edit note:", item.note || "");
+          if (next !== null) {
+            item.note = next.trim();
+            saveState();
+            render();
+          }
+          return;
+        }
+
+        if (t.id === "showMoreBtn") { ui.limit += PAGE_SIZE; render(); return; }
+        if (t.id === "showAllBtn") { ui.limit = 50000; render(); return; }
+
+        if (t.dataset.peekCard && ui.shadowMode !== "both") {
+          t.classList.toggle("peek");
+          return;
+        }
+      });
+
+      document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "modalBackdrop") e.target.classList.remove("open");
+      });
+
+      document.addEventListener("submit", (e) => {
+        if (e.target.id !== "saveConvoForm") return;
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const bd = document.getElementById("modalBackdrop");
+        const keys = JSON.parse(bd.dataset.pendingKeys || "[]");
+        const lines = keys.map(getCueByKey).filter(Boolean).map((it) => ({ en: it.en, ml: it.ml }));
+        if (!lines.length) return;
+
+        state.savedSentences.unshift({
+          id: "convo-" + Date.now(),
+          type: "convo",
+          refLabel: bd.dataset.refLabel || "FRIENDS S05",
+          title: String(fd.get("title") || "Saved Conversation").trim(),
+          note: String(fd.get("note") || "").trim(),
+          lines,
+          savedAt: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        bd.classList.remove("open");
+        ui.selectingConvo = false;
+        ui.selectedKeys = [];
+        render();
+        showToast("Conversation saved!");
+      });
+
+      document.getElementById("epSelect").addEventListener("change", (e) => {
+        ui.epNum = Number(e.target.value);
+        ui.limit = PAGE_SIZE;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      document.getElementById("seriesSelect").addEventListener("change", (e) => {
+        ui.seriesId = e.target.value;
+        const s = getCurrentSeries();
+        ui.epNum = s && s.episodes[0] ? s.episodes[0].ep : 1;
+        ui.limit = PAGE_SIZE;
+        render();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        ui.search = e.target.value;
+        ui.limit = PAGE_SIZE;
+        render();
+      });
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>

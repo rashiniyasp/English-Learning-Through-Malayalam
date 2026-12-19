@@ -1,5 +1,9 @@
-# Keep copyrighted third-party Oxford PDFs out of the public repository
+# Keep copyrighted third-party PDFs, subtitle archives, and raw subtitle folders out of the repo
 *.pdf
+*.zip
+*.sub
+*.srt
+Friends Season*/
 
 # OS / editor noise
 .DS_Store

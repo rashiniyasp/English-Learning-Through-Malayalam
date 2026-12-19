@@ -38,7 +38,11 @@ You can use it **online on GitHub Pages** or **offline by opening `index.html`**
    - A clean, distraction-free sub-page listing **all Oxford 3000 words** with their **Malayalam meaning directly beside each word** — nothing more.
    - Mark any word as **Easy (`E`)**, **Medium (`M`)**, or **Hard (`H`)** (saved in `localStorage` and included in your JSON backups), then filter by class or CEFR level (`A1`–`B2`) to revise later.
    - Includes a **Revise toggle (`👁️`)** to blur Malayalam meanings until tapped.
-7. **🧠 Quick Quiz, Dark Mode & Backup:**
+7. **🎬 Series & Movie Captions (`series.html`):**
+   - Full **FRIENDS Season 5** (all 23 episodes) with English captions and natural spoken Malayalam side by side.
+   - Tap any English word inside a caption for instant Oxford 3000 Malayalam lookup & `E/M/H` tagging.
+   - Save single sentences (`⭐`) or select multi-line conversations (`💬 Save Convo`) into **Saved** so you can re-read, listen (`🔊` / `🐢`), and practice them anytime.
+8. **🧠 Quick Quiz, Dark Mode & Backup:**
    - Tap **🧠** in the top bar for a quick multiple-choice quiz (English → Malayalam, Malayalam → English, and Natural vs Textbook).
    - Tap **`അ+`** to cycle Malayalam text size (`Normal / Large / XL`) and **`🌙 / ☀️`** for Dark/Light mode.
    - Open **⚙️ Settings** to **Export / Import JSON** backups (or copy/paste JSON) to move your `localStorage` progress between your phone and PC.
@@ -68,13 +72,15 @@ This app is intentionally built with **zero frameworks, zero build steps, and ze
 ```text
 ├── index.html             # Complete mobile-first app (HTML + inline CSS + JS)
 ├── dictionary.html        # Direct Word Meaning Dictionary sub-page (Oxford 3000)
+├── series.html            # Series & Movie Captions sub-page (FRIENDS S05 + Saved Convos)
 ├── manifest.webmanifest   # PWA metadata for Add to Home Screen
 ├── sw.js                  # Offline Service Worker cache
 ├── icons/                 # App icons (192x192, 512x512, SVG)
 └── data/
     ├── words-001.js       # A1 Batch 1 (Words 1–20: "a, an" – "air")
     ├── words-002.js       # A1 Batch 2 (Words 21–70: "airport" – "beer")
-    └── oxford-3000-dict.js # Full Oxford 3000 word → Malayalam direct dictionary
+    ├── oxford-3000-dict.js # Full Oxford 3000 word → Malayalam direct dictionary
+    └── friends-s05.js     # FRIENDS Season 5 (23 episodes, English + Malayalam)
 ```
 
 ---

@@ -1148,7 +1148,8 @@
           notes: {}, // { [wordId]: "my personal hook" }
           customMl: {}, // { [wordId]: "user verified/edited Malayalam" }
           stuckList: [], // [{ id, promptMl, english, context, note, createdAt, mastered }]
-          dictClasses: {} // { [wordLower]: "easy" | "medium" | "hard" }
+          dictClasses: {}, // { [wordLower]: "easy" | "medium" | "hard" }
+          savedSentences: [] // [{ id, type: "sentence"|"convo", ... }]
         };
       }
 
@@ -1168,7 +1169,8 @@
             notes: parsed.notes || {},
             customMl: parsed.customMl || {},
             stuckList: Array.isArray(parsed.stuckList) ? parsed.stuckList : [],
-            dictClasses: parsed.dictClasses || {}
+            dictClasses: parsed.dictClasses || {},
+            savedSentences: Array.isArray(parsed.savedSentences) ? parsed.savedSentences : []
           };
         } catch (e) {
           return defaultState();
@@ -1486,6 +1488,7 @@
               <button class="btn" id="quickAddStuckBtn">+ Stuck</button>
             </div>
             <a class="btn btn-block mt-2" href="./dictionary.html">📖 Direct Word Meaning Dictionary (Oxford 3000)</a>
+            <a class="btn btn-block mt-1" href="./series.html">🎬 FRIENDS Season 5 Captions & Saved Convos</a>
           </section>
         `;
 
