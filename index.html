@@ -1147,7 +1147,8 @@
           favourites: [], // [wordId]
           notes: {}, // { [wordId]: "my personal hook" }
           customMl: {}, // { [wordId]: "user verified/edited Malayalam" }
-          stuckList: [] // [{ id, promptMl, english, context, note, createdAt, mastered }]
+          stuckList: [], // [{ id, promptMl, english, context, note, createdAt, mastered }]
+          dictClasses: {} // { [wordLower]: "easy" | "medium" | "hard" }
         };
       }
 
@@ -1166,7 +1167,8 @@
             favourites: Array.isArray(parsed.favourites) ? parsed.favourites : [],
             notes: parsed.notes || {},
             customMl: parsed.customMl || {},
-            stuckList: Array.isArray(parsed.stuckList) ? parsed.stuckList : []
+            stuckList: Array.isArray(parsed.stuckList) ? parsed.stuckList : [],
+            dictClasses: parsed.dictClasses || {}
           };
         } catch (e) {
           return defaultState();
@@ -1483,6 +1485,7 @@
               <button class="btn btn-accent" style="flex:1;" id="startQuizTodayBtn">🧠 Quick Quiz</button>
               <button class="btn" id="quickAddStuckBtn">+ Stuck</button>
             </div>
+            <a class="btn btn-block mt-2" href="./dictionary.html">📖 Direct Word Meaning Dictionary (Oxford 3000)</a>
           </section>
         `;
 
@@ -1591,6 +1594,7 @@
             <div class="chips mt-1">
               ${statuses.map((s) => `<button class="chip ${ui.statusFilter === s.id ? "active" : ""}" data-status-filter="${s.id}">${s.label}</button>`).join("")}
             </div>
+            <a class="btn btn-sm btn-block mt-2" href="./dictionary.html">📖 Open Full Oxford 3000 Direct Dictionary (Easy / Medium / Hard)</a>
           </section>
           <div class="section-title">
             <span>Showing ${filtered.length} of ${ALL_WORDS.length} words</span>

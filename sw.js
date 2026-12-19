@@ -1,13 +1,15 @@
-const CACHE_NAME = "speaknatural-v2";
+const CACHE_NAME = "speaknatural-v3";
 const ASSETS = [
   "./",
   "./index.html",
+  "./dictionary.html",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/icon.svg",
   "./data/words-001.js",
-  "./data/words-002.js"
+  "./data/words-002.js",
+  "./data/oxford-3000-dict.js"
 ];
 
 self.addEventListener("install", (event) => {

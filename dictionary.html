@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SpeakNatural Dictionary" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Direct Word Meaning Dictionary — Oxford 3000 | SpeakNatural</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #e2e8f0;
+      --primary: #0d9488;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --easy: #16a34a;
+      --easy-soft: rgba(22, 163, 74, 0.14);
+      --med: #d97706;
+      --med-soft: rgba(217, 119, 6, 0.15);
+      --hard: #e11d48;
+      --hard-soft: rgba(225, 29, 72, 0.14);
+      --ml-size: 1.06rem;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --bg-elevated: #111827;
+      --bg-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #263244;
+      --primary: #2dd4bf;
+      --primary-soft: rgba(45, 212, 191, 0.14);
+      --easy: #4ade80;
+      --easy-soft: rgba(74, 222, 128, 0.18);
+      --med: #fbbf24;
+      --med-soft: rgba(251, 191, 36, 0.18);
+      --hard: #fb7185;
+      --hard-soft: rgba(251, 113, 133, 0.18);
+    }
+
+    html[data-ml-scale="normal"] { --ml-size: 0.96rem; }
+    html[data-ml-scale="large"]  { --ml-size: 1.12rem; }
+    html[data-ml-scale="xl"]     { --ml-size: 1.28rem; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Malayalam", "Manjari", "Kartika", sans-serif;
+      line-height: 1.45;
+      padding-bottom: calc(28px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 12px;
+      padding-top: calc(9px + env(safe-area-inset-top));
+    }
+
+    .top-row {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 0.98rem;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-wrap small {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 0;
+    }
+
+    .icon-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .controls {
+      max-width: 860px;
+      margin: 8px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      font-size: 0.94rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+    html.dark .chip.active { color: #042f2e; }
+
+    .chip.easy.active { background: var(--easy); color: #fff; }
+    .chip.medium.active { background: var(--med); color: #fff; }
+    .chip.hard.active { background: var(--hard); color: #fff; }
+    html.dark .chip.easy.active,
+    html.dark .chip.medium.active,
+    html.dark .chip.hard.active { color: #0b1120; }
+
+    /* List Container */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 8px 10px;
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 2px 4px 6px;
+    }
+
+    .dict-list {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .dict-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .dict-row:last-child {
+      border-bottom: none;
+    }
+
+    .pair {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 8px;
+      cursor: pointer;
+    }
+
+    .word-en {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .sep {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .word-ml {
+      font-family: "Noto Sans Malayalam", "Manjari", "Kartika", "Nirmala UI", sans-serif;
+      font-size: var(--ml-size);
+      line-height: 1.55;
+      color: var(--primary);
+      word-break: break-word;
+    }
+
+    .dict-row.hide-ml .word-ml {
+      filter: blur(6px);
+      user-select: none;
+      transition: filter 0.15s;
+    }
+
+    .dict-row.hide-ml.peek .word-ml {
+      filter: none;
+      user-select: auto;
+    }
+
+    .class-btns {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .cls-btn {
+      min-width: 29px;
+      height: 29px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 5px;
+      transition: transform 0.08s;
+    }
+
+    .cls-btn:active { transform: scale(0.93); }
+
+    .cls-btn.easy.selected {
+      background: var(--easy-soft);
+      border-color: var(--easy);
+      color: var(--easy);
+    }
+
+    .cls-btn.medium.selected {
+      background: var(--med-soft);
+      border-color: var(--med);
+      color: var(--med);
+    }
+
+    .cls-btn.hard.selected {
+      background: var(--hard-soft);
+      border-color: var(--hard);
+      color: var(--hard);
+    }
+
+    .load-more-wrap {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: transparent;
+    }
+    html.dark .btn-primary { color: #042f2e; }
+
+    .empty {
+      padding: 28px 14px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 380px) {
+      .dict-row { padding: 9px 10px; gap: 7px; }
+      .cls-btn { min-width: 26px; height: 27px; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-row">
+      <a class="back-link" href="./index.html">← App</a>
+      <div class="title-wrap">
+        <h1>Direct Dictionary</h1>
+        <small id="subSummary">Oxford 3000 • English → മലയാളം</small>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="reviseToggleBtn" title="Hide Malayalam for revision">👁️</button>
+        <button class="icon-btn" id="mlScaleBtn" title="Malayalam Text Size">അ+</button>
+        <button class="icon-btn" id="themeToggleBtn" title="Dark / Light Mode">🌙</button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="search" class="search-input" id="searchInput" placeholder="Search English or മലയാളം…" />
+      <div class="chips" id="levelChips"></div>
+      <div class="chips" id="classChips"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="meta-bar">
+      <span id="resultCount">Loading…</span>
+      <span>E = Easy · M = Medium · H = Hard</span>
+    </div>
+    <div class="dict-list" id="dictList"></div>
+    <div class="load-more-wrap" id="loadMoreWrap"></div>
+  </main>
+
+  <script src="data/oxford-3000-dict.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "speaknatural_ml_state_v1";
+      const WORDS = window.OXFORD_3000_DICT || [];
+      const PAGE_SIZE = 150;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return {
+            ...parsed,
+            settings: {
+              darkMode: window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches,
+              mlScale: "large",
+              ...(parsed.settings || {})
+            },
+            dictClasses: parsed.dictClasses || {}
+          };
+        } catch (e) {
+          return {
+            settings: { darkMode: true, mlScale: "large" },
+            dictClasses: {}
+          };
+        }
+      }
+
+      let state = loadState();
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      const ui = {
+        search: "",
+        level: "ALL",
+        cls: "ALL", // ALL | easy | medium | hard | unmarked
+        reviseHide: false,
+        limit: PAGE_SIZE
+      };
+
+      function esc(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function applyTheme() {
+        document.documentElement.classList.toggle("dark", !!state.settings.darkMode);
+        document.documentElement.setAttribute("data-ml-scale", state.settings.mlScale || "large");
+        document.getElementById("themeToggleBtn").textContent = state.settings.darkMode ? "☀️" : "🌙";
+        document.getElementById("reviseToggleBtn").classList.toggle("active", ui.reviseHide);
+      }
+
+      function getWordKey(item) {
+        return item.w.toLowerCase();
+      }
+
+      function countClasses() {
+        const counts = { easy: 0, medium: 0, hard: 0, unmarked: 0 };
+        for (const item of WORDS) {
+          const c = state.dictClasses[getWordKey(item)];
+          if (c === "easy" || c === "medium" || c === "hard") counts[c]++;
+          else counts.unmarked++;
+        }
+        return counts;
+      }
+
+      function renderChips() {
+        const counts = countClasses();
+        const levels = ["ALL", "A1", "A2", "B1", "B2"];
+        document.getElementById("levelChips").innerHTML = levels
+          .map((lv) => `<button type="button" class="chip ${ui.level === lv ? "active" : ""}" data-level="${lv}">${lv === "ALL" ? "All Levels" : lv}</button>`)
+          .join("");
+
+        const classes = [
+          { id: "ALL", label: `All (${WORDS.length})`, cls: "" },
+          { id: "hard", label: `Hard (${counts.hard})`, cls: "hard" },
+          { id: "medium", label: `Medium (${counts.medium})`, cls: "medium" },
+          { id: "easy", label: `Easy (${counts.easy})`, cls: "easy" },
+          { id: "unmarked", label: `Unmarked (${counts.unmarked})`, cls: "" }
+        ];
+        document.getElementById("classChips").innerHTML = classes
+          .map((c) => `<button type="button" class="chip ${c.cls} ${ui.cls === c.id ? "active" : ""}" data-cls="${c.id}">${c.label}</button>`)
+          .join("");
+
+        document.getElementById("subSummary").textContent =
+          `Oxford 3000 • Easy: ${counts.easy} · Med: ${counts.medium} · Hard: ${counts.hard}`;
+      }
+
+      function getFiltered() {
+        const q = ui.search.trim().toLowerCase();
+        return WORDS.filter((item) => {
+          if (ui.level !== "ALL" && item.l !== ui.level) return false;
+          const c = state.dictClasses[getWordKey(item)] || "unmarked";
+          if (ui.cls !== "ALL" && c !== ui.cls) return false;
+          if (q) {
+            if (!item.w.toLowerCase().includes(q) && !item.m.toLowerCase().includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderList() {
+        applyTheme();
+        renderChips();
+        const filtered = getFiltered();
+        const slice = filtered.slice(0, ui.limit);
+
+        document.getElementById("resultCount").textContent =
+          filtered.length === WORDS.length
+            ? `Showing ${slice.length} of ${WORDS.length} words`
+            : `Showing ${slice.length} of ${filtered.length} matching`;
+
+        const listEl = document.getElementById("dictList");
+        if (!slice.length) {
+          listEl.innerHTML = `<div class="empty">No matching words.</div>`;
+          document.getElementById("loadMoreWrap").innerHTML = "";
+          return;
+        }
+
+        listEl.innerHTML = slice.map((item) => {
+          const key = getWordKey(item);
+          const cur = state.dictClasses[key] || "";
+          return `
+            <div class="dict-row ${ui.reviseHide ? "hide-ml" : ""}" data-row-key="${esc(key)}">
+              <div class="pair" data-peek="1">
+                <span class="word-en">${esc(item.w)}</span>
+                <span class="sep">—</span>
+                <span class="word-ml">${esc(item.m)}</span>
+              </div>
+              <div class="class-btns">
+                <button type="button" class="cls-btn easy ${cur === "easy" ? "selected" : ""}" data-mark="easy" data-key="${esc(key)}" title="Easy">E</button>
+                <button type="button" class="cls-btn medium ${cur === "medium" ? "selected" : ""}" data-mark="medium" data-key="${esc(key)}" title="Medium">M</button>
+                <button type="button" class="cls-btn hard ${cur === "hard" ? "selected" : ""}" data-mark="hard" data-key="${esc(key)}" title="Hard">H</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const moreWrap = document.getElementById("loadMoreWrap");
+        const remaining = filtered.length - slice.length;
+        if (remaining > 0) {
+          moreWrap.innerHTML = `
+            <button type="button" class="btn btn-primary" id="showMoreBtn">Show next ${Math.min(PAGE_SIZE, remaining)}</button>
+            <button type="button" class="btn" id="showAllBtn">Show all (${filtered.length})</button>
+          `;
+        } else {
+          moreWrap.innerHTML = "";
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const t = e.target.closest("button, [data-peek]");
+        if (!t) return;
+
+        if (t.id === "themeToggleBtn") {
+          state.settings.darkMode = !state.settings.darkMode;
+          saveState();
+          applyTheme();
+          return;
+        }
+        if (t.id === "mlScaleBtn") {
+          const order = ["normal", "large", "xl"];
+          state.settings.mlScale = order[(order.indexOf(state.settings.mlScale || "large") + 1) % order.length];
+          saveState();
+          applyTheme();
+          return;
+        }
+        if (t.id === "reviseToggleBtn") {
+          ui.reviseHide = !ui.reviseHide;
+          renderList();
+          return;
+        }
+        if (t.dataset.level) {
+          ui.level = t.dataset.level;
+          ui.limit = PAGE_SIZE;
+          renderList();
+          return;
+        }
+        if (t.dataset.cls) {
+          ui.cls = t.dataset.cls;
+          ui.limit = PAGE_SIZE;
+          renderList();
+          return;
+        }
+        if (t.id === "showMoreBtn") {
+          ui.limit += PAGE_SIZE;
+          renderList();
+          return;
+        }
+        if (t.id === "showAllBtn") {
+          ui.limit = 10000;
+          renderList();
+          return;
+        }
+        if (t.dataset.peek && ui.reviseHide) {
+          t.closest(".dict-row").classList.toggle("peek");
+          return;
+        }
+        if (t.dataset.mark) {
+          const key = t.dataset.key;
+          const next = t.dataset.mark;
+          if (state.dictClasses[key] === next) delete state.dictClasses[key];
+          else state.dictClasses[key] = next;
+          saveState();
+
+          if (ui.cls !== "ALL") {
+            renderList();
+          } else {
+            const row = t.closest(".dict-row");
+            if (row) {
+              const cur = state.dictClasses[key] || "";
+              row.querySelectorAll(".cls-btn").forEach((b) => {
+                b.classList.toggle("selected", b.dataset.mark === cur);
+              });
+            }
+            renderChips();
+          }
+          return;
+        }
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        ui.search = e.target.value;
+        ui.limit = PAGE_SIZE;
+        renderList();
+      });
+
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      renderList();
+    })();
+  </script>
+</body>
+</html>

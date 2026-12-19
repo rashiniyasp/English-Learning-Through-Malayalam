@@ -34,7 +34,11 @@ You can use it **online on GitHub Pages** or **offline by opening `index.html`**
    - Ready-to-use natural vs textbook phrases for **Office Meetings**, **Phone Calls**, **Asking for Leave**, **Reporting a Problem**, **Office Small Talk**, **College & Campus**, **Sports Field & Turf**, and **Friends, Family & Travel**.
 5. **🧩 My Stuck List Tab:**
    - Whenever you couldn't say something in real life, jot down the Malayalam/situation right away, add the natural English later, and drill your personal list inside Speak Mode.
-6. **🧠 Quick Quiz, Dark Mode & Backup:**
+6. **📖 Direct Word Meaning Dictionary (`dictionary.html`):**
+   - A clean, distraction-free sub-page listing **all Oxford 3000 words** with their **Malayalam meaning directly beside each word** — nothing more.
+   - Mark any word as **Easy (`E`)**, **Medium (`M`)**, or **Hard (`H`)** (saved in `localStorage` and included in your JSON backups), then filter by class or CEFR level (`A1`–`B2`) to revise later.
+   - Includes a **Revise toggle (`👁️`)** to blur Malayalam meanings until tapped.
+7. **🧠 Quick Quiz, Dark Mode & Backup:**
    - Tap **🧠** in the top bar for a quick multiple-choice quiz (English → Malayalam, Malayalam → English, and Natural vs Textbook).
    - Tap **`അ+`** to cycle Malayalam text size (`Normal / Large / XL`) and **`🌙 / ☀️`** for Dark/Light mode.
    - Open **⚙️ Settings** to **Export / Import JSON** backups (or copy/paste JSON) to move your `localStorage` progress between your phone and PC.
@@ -63,12 +67,14 @@ This app is intentionally built with **zero frameworks, zero build steps, and ze
 ### Project Structure
 ```text
 ├── index.html             # Complete mobile-first app (HTML + inline CSS + JS)
+├── dictionary.html        # Direct Word Meaning Dictionary sub-page (Oxford 3000)
 ├── manifest.webmanifest   # PWA metadata for Add to Home Screen
 ├── sw.js                  # Offline Service Worker cache
 ├── icons/                 # App icons (192x192, 512x512, SVG)
 └── data/
     ├── words-001.js       # A1 Batch 1 (Words 1–20: "a, an" – "air")
-    └── words-002.js       # A1 Batch 2 (Words 21–70: "airport" – "beer")
+    ├── words-002.js       # A1 Batch 2 (Words 21–70: "airport" – "beer")
+    └── oxford-3000-dict.js # Full Oxford 3000 word → Malayalam direct dictionary
 ```
 
 ---
